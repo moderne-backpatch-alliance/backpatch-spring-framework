@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.1.21.1-backpatch-00001
+release: 6.1.21.1-backpatch-00002
 baseline: v6.1.21+backpatch.baseline
 fixes:
   - cve: CVE-2025-41242
@@ -11,12 +11,20 @@ fixes:
     artifacts:
       - org.springframework:spring-core
       - org.springframework:spring-web
-    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00001 (backpatch-spring-framework@b55203e).
+    note: Carried from 6.1.21.1-backpatch-00001; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00001 (backpatch-spring-framework@b55203e).
+  - cve: CVE-2025-41249
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/6d710d482a6785b069e35022e81758953afc21ff
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-41249
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/38c72f0
+    basis: backport
+    artifacts:
+      - org.springframework:spring-core
+    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00002 (backpatch-spring-framework@38c72f0).
 tests:
-  commit: b55203e7d7ee118fdb39517724302eb1b6582c07
+  commit: 38c72f001c5558767d11142dc125633944484c16
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.2 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-core-6.1.21.1-backpatch-00001-tests.zip
-  report_sha256: bdaf523480344143b85932de6caa9017cb30dd22e8453de8a8c903dc17aa5d19
+  report: spring-core-6.1.21.1-backpatch-00002-tests.zip
+  report_sha256: 68afed1d88aa4a209e20af086d16040226d278ca3a42e8c47923cdedc4028d23
   result: pass
-  note: 12964 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
+  note: 12971 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
