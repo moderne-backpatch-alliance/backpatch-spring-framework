@@ -135,6 +135,20 @@ class FragmentViewResolutionResultHandlerTests {
 	}
 
 	@Test
+	void escapeCarriageReturnsInViewFragment() {
+		Fragment fragment = Fragment.create("rawFragment", Map.of("foo", "Foo\revent:injected\r\n and Bar"));
+		testSse(Flux.just(fragment),
+				on(Handler.class).resolveReturnType(Flux.class, Fragment.class),
+				"""
+				event:rawFragment
+				data:<p>Foo
+				data:event:injected
+				data: and Bar</p>
+
+				""");
+	}
+
+	@Test
 	void renderServerSentEventFragmentStream() {
 
 		ServerSentEvent<Fragment> event1 = ServerSentEvent.builder(fragment1).id("id1").event("event1").build();

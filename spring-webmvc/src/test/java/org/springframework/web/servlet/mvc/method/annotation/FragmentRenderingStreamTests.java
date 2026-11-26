@@ -170,6 +170,26 @@ class FragmentRenderingStreamTests {
 				"""));
 	}
 
+	@Test
+	void escapeCarriageReturnsInViewFragment() throws Exception {
+		MethodParameter type = on(TestController.class).resolveReturnType(SseEmitter.class);
+
+		SseEmitter emitter = new SseEmitter();
+		this.handler.handleReturnValue(emitter, type, new ModelAndViewContainer(), webRequest);
+
+		ModelAndView mav1 = new ModelAndView("rawFragment", Map.of("foo", "Foo\revent:injected\r\n and Bar"));
+
+		emitter.send(SseEmitter.event().data(mav1));
+
+		assertThat(this.response.getContentAsString()).isEqualTo(("""
+				event:rawFragment
+				data:<p>Foo
+				data:event:injected
+				data: and Bar</p>
+
+				"""));
+	}
+
 
 	@SuppressWarnings({"unused", "DataFlowIssue"})
 	private static class TestController {
