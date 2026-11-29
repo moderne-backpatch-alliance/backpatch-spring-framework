@@ -1334,7 +1334,7 @@ class WebClientIntegrationTests {
 	}
 
 	@Test  // gh-36158
-	void reactorNettyAttributes() {
+	void reactorNettyAttributes() throws InterruptedException {
 		startServer(new ReactorClientHttpConnector());
 
 		prepareResponse(builder ->
@@ -1352,7 +1352,13 @@ class WebClientIntegrationTests {
 
 		StepVerifier.create(result).expectNext("Hello Spring!").expectComplete().verify(Duration.ofSeconds(3));
 
-		assertThat(channelRef.get().attr(ReactorClientHttpConnector.ATTRIBUTES_KEY).get()).isNull();
+		// The connector clears the attribute on connection termination, which can run after the body completes.
+		Attribute<Map<String, Object>> attribute = channelRef.get().attr(ReactorClientHttpConnector.ATTRIBUTES_KEY);
+		long deadline = System.nanoTime() + Duration.ofSeconds(2).toNanos();
+		while (attribute.get() != null && System.nanoTime() < deadline) {
+			Thread.sleep(5);
+		}
+		assertThat(attribute.get()).isNull();
 	}
 
 	private <T> Mono<T> doMalformedChunkedResponseTest(
