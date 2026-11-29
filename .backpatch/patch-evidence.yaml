@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.19.1-backpatch-00006
+release: 6.2.19.1-backpatch-00007
 baseline: v6.2.19+backpatch.baseline
 fixes:
   - cve: CVE-2026-47892
@@ -53,12 +53,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00006 (backpatch-spring-framework@bef30ee..cbe0c29).
+    note: Carried from 6.2.19.1-backpatch-00006; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00006 (backpatch-spring-framework@bef30ee..cbe0c29).
+  - cve: CVE-2026-59282
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/d186b381b989da493225b79629ef74ffb02bb3ab
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59282
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/e1bc511
+    basis: backport
+    artifacts:
+      - org.springframework:spring-beans
+    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00007 (backpatch-spring-framework@e1bc511).
 tests:
-  commit: cbe0c290c6a70bdca3988106a19b99b1d4c83f03
+  commit: e1bc511a90bec22e5808e721d81574533fdec3ce
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-beans:test :spring-expression:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.3 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-web-6.2.19.1-backpatch-00006-tests.zip
-  report_sha256: 3eea4d39e891a57bd23e679e1350e2dfc427b4d73f22379ecab5131385200d36
+  report: spring-beans-6.2.19.1-backpatch-00007-tests.zip
+  report_sha256: 9736b6fa2f554ce1b4aca44a152491e05d8a45afc5c74c5e24eaab91aae472ab
   result: pass
-  note: 17478 tests at the patch commit, 81 of them skipped by the suite, 0 failed, 0 errors.
+  note: 17481 tests at the patch commit, 81 of them skipped by the suite, 0 failed, 0 errors.
