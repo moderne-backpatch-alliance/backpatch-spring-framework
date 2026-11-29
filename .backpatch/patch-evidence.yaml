@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.19.1-backpatch-00004
+release: 6.2.19.1-backpatch-00005
 baseline: v6.2.19+backpatch.baseline
 fixes:
   - cve: CVE-2026-47892
@@ -37,12 +37,20 @@ fixes:
       - org.springframework:spring-web
       - org.springframework:spring-webmvc
       - org.springframework:spring-webflux
-    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00004 (backpatch-spring-framework@88bfe9b..773ff5a).
+    note: Carried from 6.2.19.1-backpatch-00004; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00004 (backpatch-spring-framework@88bfe9b..773ff5a).
+  - cve: CVE-2026-47893
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/dadd474d214de7a39d7c025a807e4434c3584832
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-47893
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/compare/8472954~1...57179ee
+    basis: backport
+    artifacts:
+      - org.springframework:spring-webflux
+    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00005 (backpatch-spring-framework@8472954..57179ee).
 tests:
-  commit: 773ff5aecd29180a8a70e2c1dddf1e814caec3c4
+  commit: 57179eeabb3daa12a5835727cf709679d03a572a
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-beans:test :spring-expression:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.3 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-web-6.2.19.1-backpatch-00004-tests.zip
-  report_sha256: 94e1a68ed6b72001ec469f84c405be5d10b40a0009d2fd0b71f4cf7887125280
+  report: spring-webflux-6.2.19.1-backpatch-00005-tests.zip
+  report_sha256: acff13a3ad715cce2cb06e7fdd987728e1219d8837bc957f5e918e5e59999405
   result: pass
-  note: 17474 tests at the patch commit, 81 of them skipped by the suite, 0 failed, 0 errors.
+  note: 17476 tests at the patch commit, 81 of them skipped by the suite, 0 failed, 0 errors.
