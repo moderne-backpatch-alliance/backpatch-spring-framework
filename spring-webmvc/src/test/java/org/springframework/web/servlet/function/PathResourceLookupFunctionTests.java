@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -33,6 +34,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.handler.PathPatternsTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * @author Arjen Poutsma
@@ -94,6 +96,29 @@ class PathResourceLookupFunctionTests {
 		Optional<Resource> result = function.apply(initRequest("GET", "/resources/sub/index.txt"));
 		assertThat(result).isPresent();
 		assertThat(result.get().getFile()).isEqualTo(served.resolve("sub/index.txt").toFile());
+	}
+
+	private static final List<String> TRAVERSAL_PAYLOADS = List.of(
+			"/resources/public/../secret.txt",
+			"/resources/public/..%2fsecret.txt",
+			"/resources/public/..//secret.txt",
+			"/resources/public/.././secret.txt",
+			"/resources/public/%2e%2e/secret.txt",
+			"/resources/public/%2e%2e%2fsecret.txt",
+			"/resources/public/%2E%2E/secret.txt",
+			"/resources/public/.%2e/secret.txt",
+			"/resources/public/%2e./secret.txt");
+
+	// No trailing slash: createRelative then resolves against the location's parent.
+	@Test
+	void doesNotServeResourceOutsideLocationWithoutTrailingSlash(@TempDir Path root) throws Exception {
+		PathResourceLookupFunction function =
+				new PathResourceLookupFunction("/resources/**", new FileSystemResource(layout(root).toString()));
+
+		assertAll(TRAVERSAL_PAYLOADS.stream().map(payload -> () ->
+				assertThat(function.apply(initRequest("GET", payload)))
+						.as("payload %s must not resolve a resource", payload)
+						.isNotPresent()));
 	}
 
 	private static Path layout(Path root) throws Exception {
