@@ -17,13 +17,18 @@
 package org.springframework.web.servlet.function;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.handler.PathPatternsTestUtils;
 
@@ -68,6 +73,35 @@ class PathResourceLookupFunctionTests {
 
 		Optional<Resource> result = function.apply(request);
 		assertThat(result).isNotPresent();
+	}
+
+	@Test
+	void doesNotServeResourceOutsideFileSystemLocation(@TempDir Path root) throws Exception {
+		Path served = layout(root);
+		PathResourceLookupFunction function =
+				new PathResourceLookupFunction("/resources/**", new FileSystemResource(served + "/"));
+
+		ServerRequest request = initRequest("GET", "/resources/sub%2f%2f..%2f..%2fsecret.txt");
+		assertThat(function.apply(request)).isNotPresent();
+	}
+
+	@Test
+	void servesResourceInsideFileSystemLocation(@TempDir Path root) throws Exception {
+		Path served = layout(root);
+		PathResourceLookupFunction function =
+				new PathResourceLookupFunction("/resources/**", new FileSystemResource(served + "/"));
+
+		Optional<Resource> result = function.apply(initRequest("GET", "/resources/sub/index.txt"));
+		assertThat(result).isPresent();
+		assertThat(result.get().getFile()).isEqualTo(served.resolve("sub/index.txt").toFile());
+	}
+
+	private static Path layout(Path root) throws Exception {
+		Files.write(root.resolve("secret.txt"), "secret".getBytes(StandardCharsets.UTF_8));
+		Path served = Files.createDirectory(root.resolve("public"));
+		Path sub = Files.createDirectory(served.resolve("sub"));
+		Files.write(sub.resolve("index.txt"), "public".getBytes(StandardCharsets.UTF_8));
+		return served;
 	}
 
 	@Test

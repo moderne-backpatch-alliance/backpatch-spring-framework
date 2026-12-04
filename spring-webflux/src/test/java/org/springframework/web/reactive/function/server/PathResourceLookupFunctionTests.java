@@ -18,15 +18,22 @@ package org.springframework.web.reactive.function.server;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.testfixture.http.server.reactive.MockServerHttpRequest;
 import org.springframework.web.testfixture.server.MockServerWebExchange;
 
@@ -93,6 +100,53 @@ public class PathResourceLookupFunctionTests {
 		StepVerifier.create(result)
 				.expectComplete()
 				.verify();
+	}
+
+	@Test
+	public void doesNotServeResourceOutsideFileSystemLocation(@TempDir Path root) throws Exception {
+		Path served = layout(root);
+		PathResourceLookupFunction function =
+				new PathResourceLookupFunction("/resources/**", new FileSystemResource(served + "/"));
+
+		// URI.create keeps the encoded slashes, which the builder would re-encode
+		MockServerHttpRequest mockRequest = MockServerHttpRequest.method(HttpMethod.GET,
+				URI.create("https://localhost/resources/sub%2f%2f..%2f..%2fsecret.txt")).build();
+		ServerRequest request = new DefaultServerRequest(MockServerWebExchange.from(mockRequest), Collections.emptyList());
+
+		StepVerifier.create(function.apply(request))
+				.expectComplete()
+				.verify();
+	}
+
+	@Test
+	public void servesResourceInsideFileSystemLocation(@TempDir Path root) throws Exception {
+		Path served = layout(root);
+		PathResourceLookupFunction function =
+				new PathResourceLookupFunction("/resources/**", new FileSystemResource(served + "/"));
+
+		MockServerHttpRequest mockRequest = MockServerHttpRequest.get("https://localhost/resources/sub/index.txt").build();
+		ServerRequest request = new DefaultServerRequest(MockServerWebExchange.from(mockRequest), Collections.emptyList());
+
+		File expected = served.resolve("sub/index.txt").toFile();
+		StepVerifier.create(function.apply(request))
+				.expectNextMatches(resource -> {
+					try {
+						return expected.equals(resource.getFile());
+					}
+					catch (IOException ex) {
+						return false;
+					}
+				})
+				.expectComplete()
+				.verify();
+	}
+
+	private static Path layout(Path root) throws Exception {
+		Files.write(root.resolve("secret.txt"), "secret".getBytes(StandardCharsets.UTF_8));
+		Path served = Files.createDirectory(root.resolve("public"));
+		Path sub = Files.createDirectory(served.resolve("sub"));
+		Files.write(sub.resolve("index.txt"), "public".getBytes(StandardCharsets.UTF_8));
+		return served;
 	}
 
 	@Test
