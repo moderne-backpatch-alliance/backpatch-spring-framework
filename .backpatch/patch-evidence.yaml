@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 5.0.20.RELEASE-backpatch-00001
+release: 5.0.20.RELEASE-backpatch-00002
 baseline: v5.0.20.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -10,12 +10,20 @@ fixes:
     basis: original
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 5.0.20.RELEASE; fixed at 5.0.20.RELEASE-backpatch-00001 (backpatch-spring-framework@823a9d4..cb4df9f).
+    note: Carried from 5.0.20.RELEASE-backpatch-00001; ported onto 5.0.20.RELEASE; fixed at 5.0.20.RELEASE-backpatch-00001 (backpatch-spring-framework@823a9d4..cb4df9f).
+  - cve: CVE-2022-22950
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/90cfde985ef08e8372ffefda2156f8091f65efe6
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-22950
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/compare/7d08d67~1...e4d32a8
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-expression
+    note: New in this release; ported onto 5.0.20.RELEASE; fixed at 5.0.20.RELEASE-backpatch-00002 (backpatch-spring-framework@7d08d67..e4d32a8).
 tests:
-  commit: cb4df9f024f38015fa98bb1a9142c345a024bc1b
+  commit: e4d32a89e31ac94412b11f08c5fa77d19e5abb68
   command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test (Gradle 4.4.1 wrapper of the repository; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-web-5.0.20.RELEASE-backpatch-00001-tests.zip
-  report_sha256: 31e95b8ce8198cbebab6958b184f508f9a31fcba34e6ef8cdfb20893cdeec784
+  report: spring-expression-5.0.20.RELEASE-backpatch-00002-tests.zip
+  report_sha256: 7f40276d40d30da26014b13d59f6c327560df18d6dd74417447b45615fb9b886
   result: pass
   note: 7591 tests at the patch commit, 121 of them skipped by the suite, 0 failed, 0 errors.
