@@ -25,7 +25,6 @@ import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import javax.servlet.ServletException;
@@ -96,38 +95,15 @@ public class HttpInvokerTests {
 
 		pfb.afterPropertiesSet();
 		ITestBean proxy = (ITestBean) pfb.getObject();
-		assertEquals("myname", proxy.getName());
-		assertEquals(99, proxy.getAge());
-		proxy.setAge(50);
-		assertEquals(50, proxy.getAge());
-		proxy.setStringArray(new String[] {"str1", "str2"});
-		assertTrue(Arrays.equals(new String[] {"str1", "str2"}, proxy.getStringArray()));
-		proxy.setSomeIntegerArray(new Integer[] {1, 2, 3});
-		assertTrue(Arrays.equals(new Integer[] {1, 2, 3}, proxy.getSomeIntegerArray()));
-		proxy.setNestedIntegerArray(new Integer[][] {{1, 2, 3}, {4, 5, 6}});
-		Integer[][] integerArray = proxy.getNestedIntegerArray();
-		assertTrue(Arrays.equals(new Integer[] {1, 2, 3}, integerArray[0]));
-		assertTrue(Arrays.equals(new Integer[] {4, 5, 6}, integerArray[1]));
-		proxy.setSomeIntArray(new int[] {1, 2, 3});
-		assertTrue(Arrays.equals(new int[] {1, 2, 3}, proxy.getSomeIntArray()));
-		proxy.setNestedIntArray(new int[][] {{1, 2, 3}, {4, 5, 6}});
-		int[][] intArray = proxy.getNestedIntArray();
-		assertTrue(Arrays.equals(new int[] {1, 2, 3}, intArray[0]));
-		assertTrue(Arrays.equals(new int[] {4, 5, 6}, intArray[1]));
-
+		// CVE-2016-1000027: the exporter no longer deserializes the request body, so the
+		// first remote call is refused after the invocation is built and serialized as before.
 		try {
-			proxy.exceptional(new IllegalStateException());
-			fail("Should have thrown IllegalStateException");
+			proxy.getName();
+			fail("Should have thrown RemoteAccessException");
 		}
-		catch (IllegalStateException ex) {
-			// expected
-		}
-		try {
-			proxy.exceptional(new IllegalAccessException());
-			fail("Should have thrown IllegalAccessException");
-		}
-		catch (IllegalAccessException ex) {
-			// expected
+		catch (RemoteAccessException ex) {
+			assertTrue(ex.getCause() instanceof IOException);
+			assertTrue(ex.getCause().getMessage().contains("CVE-2016-1000027"));
 		}
 	}
 
@@ -228,24 +204,15 @@ public class HttpInvokerTests {
 
 		pfb.afterPropertiesSet();
 		ITestBean proxy = (ITestBean) pfb.getObject();
-		assertEquals("myname", proxy.getName());
-		assertEquals(99, proxy.getAge());
-		proxy.setAge(50);
-		assertEquals(50, proxy.getAge());
-
+		// CVE-2016-1000027: the exporter no longer deserializes the request body, so the
+		// first remote call is refused after the invocation is built and serialized as before.
 		try {
-			proxy.exceptional(new IllegalStateException());
-			fail("Should have thrown IllegalStateException");
+			proxy.getName();
+			fail("Should have thrown RemoteAccessException");
 		}
-		catch (IllegalStateException ex) {
-			// expected
-		}
-		try {
-			proxy.exceptional(new IllegalAccessException());
-			fail("Should have thrown IllegalAccessException");
-		}
-		catch (IllegalAccessException ex) {
-			// expected
+		catch (RemoteAccessException ex) {
+			assertTrue(ex.getCause() instanceof IOException);
+			assertTrue(ex.getCause().getMessage().contains("CVE-2016-1000027"));
 		}
 	}
 
@@ -308,24 +275,15 @@ public class HttpInvokerTests {
 
 		pfb.afterPropertiesSet();
 		ITestBean proxy = (ITestBean) pfb.getObject();
-		assertEquals("myname", proxy.getName());
-		assertEquals(99, proxy.getAge());
-		proxy.setAge(50);
-		assertEquals(50, proxy.getAge());
-
+		// CVE-2016-1000027: the exporter no longer deserializes the request body, so the
+		// first remote call is refused after the invocation is built and serialized as before.
 		try {
-			proxy.exceptional(new IllegalStateException());
-			fail("Should have thrown IllegalStateException");
+			proxy.getName();
+			fail("Should have thrown RemoteAccessException");
 		}
-		catch (IllegalStateException ex) {
-			// expected
-		}
-		try {
-			proxy.exceptional(new IllegalAccessException());
-			fail("Should have thrown IllegalAccessException");
-		}
-		catch (IllegalAccessException ex) {
-			// expected
+		catch (RemoteAccessException ex) {
+			assertTrue(ex.getCause() instanceof IOException);
+			assertTrue(ex.getCause().getMessage().contains("CVE-2016-1000027"));
 		}
 	}
 
@@ -388,8 +346,16 @@ public class HttpInvokerTests {
 
 		pfb.afterPropertiesSet();
 		ITestBean proxy = (ITestBean) pfb.getObject();
-		assertEquals("myname", proxy.getName());
-		assertEquals(99, proxy.getAge());
+		// CVE-2016-1000027: the exporter no longer deserializes the request body, so the
+		// first remote call is refused after the invocation is built and serialized as before.
+		try {
+			proxy.getName();
+			fail("Should have thrown RemoteAccessException");
+		}
+		catch (RemoteAccessException ex) {
+			assertTrue(ex.getCause() instanceof IOException);
+			assertTrue(ex.getCause().getMessage().contains("CVE-2016-1000027"));
+		}
 	}
 
 	@Test
@@ -440,8 +406,16 @@ public class HttpInvokerTests {
 
 		pfb.afterPropertiesSet();
 		ITestBean proxy = (ITestBean) pfb.getObject();
-		assertEquals("myname", proxy.getName());
-		assertEquals(99, proxy.getAge());
+		// CVE-2016-1000027: the exporter no longer deserializes the request body, so the
+		// first remote call is refused after the invocation is built and serialized as before.
+		try {
+			proxy.getName();
+			fail("Should have thrown RemoteAccessException");
+		}
+		catch (RemoteAccessException ex) {
+			assertTrue(ex.getCause() instanceof IOException);
+			assertTrue(ex.getCause().getMessage().contains("CVE-2016-1000027"));
+		}
 	}
 
 	@Test
