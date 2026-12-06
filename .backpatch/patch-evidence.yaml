@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.3.30.RELEASE-backpatch-00001
+release: 4.3.30.RELEASE-backpatch-00002
 baseline: v4.3.30.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -10,12 +10,20 @@ fixes:
     basis: original
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00001 (backpatch-spring-framework@7e9201b..eafc2a8).
+    note: Carried from 4.3.30.RELEASE-backpatch-00001; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00001 (backpatch-spring-framework@7e9201b..eafc2a8).
+  - cve: CVE-2022-22950
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/90cfde985ef08e8372ffefda2156f8091f65efe6
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-22950
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/compare/9b41d6e~1...2a4804c
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-expression
+    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00002 (backpatch-spring-framework@9b41d6e..2a4804c).
 tests:
-  commit: eafc2a88e4f24dcbd89d9671bf49ee8178d1e3ad
+  commit: 2a4804c09b4d9ea94d2977707a3bd99ede762ad7
   command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test (Gradle 4.10.2 wrapper of the repository; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-web-4.3.30.RELEASE-backpatch-00001-tests.zip
-  report_sha256: 3365e58f756411b233f15d889bc4e2bcce8fa55d1e42f7fa09e7afac7500240e
+  report: spring-expression-4.3.30.RELEASE-backpatch-00002-tests.zip
+  report_sha256: b75ff496ee648b7e7bbb52a39f83981d25ea1d47dd2a07a9f90cb8c31ed78df8
   result: pass
   note: 2206 tests at the patch commit, 27 of them skipped by the suite, 0 failed, 0 errors.
