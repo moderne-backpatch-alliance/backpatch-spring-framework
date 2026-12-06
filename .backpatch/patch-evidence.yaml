@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.1.21.1-backpatch-00004
+release: 6.1.21.1-backpatch-00005
 baseline: v6.1.21+backpatch.baseline
 fixes:
   - cve: CVE-2025-41242
@@ -37,12 +37,20 @@ fixes:
     artifacts:
       - org.springframework:spring-webmvc
       - org.springframework:spring-webflux
-    note: "New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00004 (backpatch-spring-framework@d38b65e..338e28f). This release resolves the templates and scripts of a `ScriptTemplateView`, in Spring MVC and in WebFlux, only under its configured resource loader paths (`resourceLoaderPath`, by default `classpath:`), as upstream did in 6.2.17: before, it also resolved each location on its own against the application context. If your `ScriptTemplateConfigurer` or `ScriptTemplateView` names a template URL or a script by a location outside those paths, such as a `/WEB-INF/` path, a `file:` URL or a location with its own `classpath:` prefix, that template or script is no longer found and rendering fails. The option is to add the directory that holds them to `resourceLoaderPath` and name the templates and scripts relative to it."
+    note: "Carried from 6.1.21.1-backpatch-00004; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00004 (backpatch-spring-framework@d38b65e..338e28f). This release resolves the templates and scripts of a `ScriptTemplateView`, in Spring MVC and in WebFlux, only under its configured resource loader paths (`resourceLoaderPath`, by default `classpath:`), as upstream did in 6.2.17: before, it also resolved each location on its own against the application context. If your `ScriptTemplateConfigurer` or `ScriptTemplateView` names a template URL or a script by a location outside those paths, such as a `/WEB-INF/` path, a `file:` URL or a location with its own `classpath:` prefix, that template or script is no longer found and rendering fails. The option is to add the directory that holds them to `resourceLoaderPath` and name the templates and scripts relative to it."
+  - cve: CVE-2026-22740
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/b338fdd99dd87974870f90ababb39fcb8727e1b4
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-22740
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/3b0a874
+    basis: backport
+    artifacts:
+      - org.springframework:spring-web
+    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00005 (backpatch-spring-framework@3b0a874).
 tests:
-  commit: 338e28f6d4f70b5a3e4c7445ff281c280d42e138
+  commit: 3b0a874782ff3417b87954105baa74f6d0834483
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.2 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-webmvc-6.1.21.1-backpatch-00004-tests.zip
-  report_sha256: 1217ecf6ce845bab52ce125b91739a921cd7a6a32282db31389553f2e4a02501
+  report: spring-web-6.1.21.1-backpatch-00005-tests.zip
+  report_sha256: f232af9f951e0a8cf13201b7edaf456757d123a4b2638a625301575669ebc685
   result: pass
-  note: 13025 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
+  note: 13027 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
