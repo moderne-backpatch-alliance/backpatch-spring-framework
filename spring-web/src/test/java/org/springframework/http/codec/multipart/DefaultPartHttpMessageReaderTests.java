@@ -24,11 +24,16 @@ import java.lang.annotation.Target;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -37,6 +42,8 @@ import reactor.core.Exceptions;
 import reactor.core.publisher.BaseSubscriber;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Scheduler;
+import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 
 import org.springframework.core.codec.DecodingException;
@@ -331,6 +338,68 @@ class DefaultPartHttpMessageReaderTests extends AbstractLeakCheckingTests {
 		latch.await();
 	}
 
+
+	@Test
+	void noTokenRequestedWhileCreatingFile(@TempDir Path tempDir) throws Exception {
+		Queue<Runnable> heldTasks = new ConcurrentLinkedQueue<>();
+		AtomicBoolean hold = new AtomicBoolean(true);
+		Scheduler scheduler = Schedulers.fromExecutor(task -> {
+			if (hold.get()) {
+				heldTasks.add(task);
+			}
+			else {
+				task.run();
+			}
+		});
+
+		DefaultPartHttpMessageReader reader = new DefaultPartHttpMessageReader();
+		reader.setMaxInMemorySize(1);
+		reader.setFileStorageDirectory(tempDir);
+		reader.setBlockingOperationScheduler(scheduler);
+
+		String content = String.join("", Collections.nCopies(1024, "a"));
+		Flux<DataBuffer> body = Flux.just(
+				"--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"f.txt\"\r\n\r\n" + content,
+				content,
+				content + "\r\n--b--\r\n")
+				.map(chunk -> bufferFactory.wrap(chunk.getBytes(UTF_8)));
+		MockServerHttpRequest request = MockServerHttpRequest.post("/")
+				.contentType(new MediaType("multipart", "form-data", singletonMap("boundary", "b")))
+				.body(body);
+
+		AtomicReference<Throwable> error = new AtomicReference<>();
+		CountDownLatch done = new CountDownLatch(1);
+		BaseSubscriber<Part> subscriber = new BaseSubscriber<Part>() {
+			@Override
+			protected void hookOnSubscribe(Subscription subscription) {
+				request(1);
+			}
+			@Override
+			protected void hookOnNext(Part part) {
+				request(1);
+			}
+			@Override
+			protected void hookOnError(Throwable throwable) {
+				error.set(throwable);
+				done.countDown();
+			}
+			@Override
+			protected void hookOnComplete() {
+				done.countDown();
+			}
+		};
+		reader.read(forClass(Part.class), request, emptyMap()).subscribe(subscriber);
+
+		// The part is now creating its file, and more demand must not ask for tokens
+		assertThat(heldTasks).isNotEmpty();
+		subscriber.request(1);
+		assertThat(error.get()).isNull();
+
+		hold.set(false);
+		heldTasks.forEach(Runnable::run);
+		assertThat(done.await(5, TimeUnit.SECONDS)).isTrue();
+		assertThat(error.get()).isNull();
+	}
 
 	private void testBrowser(DefaultPartHttpMessageReader reader, Resource resource, String boundary)
 			throws InterruptedException {
