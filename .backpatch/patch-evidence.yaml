@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.3.30.RELEASE-backpatch-00004
+release: 4.3.30.RELEASE-backpatch-00005
 baseline: v4.3.30.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -34,12 +34,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-context
-    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00004 (backpatch-spring-framework@745a200).
+    note: Carried from 4.3.30.RELEASE-backpatch-00004; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00004 (backpatch-spring-framework@745a200).
+  - cve: CVE-2022-22970
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/50177b1ad3485bd44239b1756f6c14607476fcf2
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-22970
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/3acde3c
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-beans
+    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00005 (backpatch-spring-framework@3acde3c).
 tests:
-  commit: 745a200a30609505f71ec26da1e77ba70a54f948
-  command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test (Gradle 4.10.2 wrapper of the repository; the report decides)
+  commit: 3acde3c90cefaab65441062b2c59b9fb484325c5
+  command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test :spring-messaging:test (Gradle 4.10.2 wrapper of the repository; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-context-4.3.30.RELEASE-backpatch-00004-tests.zip
-  report_sha256: 8fbe41edf98a76618bc1323b7643dba034d7a9df113fd34ac437a5069462edc6
+  report: spring-beans-4.3.30.RELEASE-backpatch-00005-tests.zip
+  report_sha256: 822f0f05679de81c5545518c13062859cfaa2a3bce745ee1494b798044846271
   result: pass
-  note: 6618 tests at the patch commit, 116 of them skipped by the suite, 0 failed, 0 errors.
+  note: 7156 tests at the patch commit, 116 of them skipped by the suite, 0 failed, 0 errors.
