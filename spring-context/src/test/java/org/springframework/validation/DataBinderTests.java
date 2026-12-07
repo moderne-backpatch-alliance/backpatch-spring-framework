@@ -723,6 +723,28 @@ class DataBinderTests {
 	}
 
 	@Test
+	void disallowedFieldMatchIndependentOfDefaultLocale() throws BindException {
+		Locale defaultLocale = Locale.getDefault();
+		Locale.setDefault(new Locale("tr"));
+		try {
+			TestBean rod = new TestBean();
+			DataBinder binder = new DataBinder(rod);
+			binder.setDisallowedFields("JEDI");
+			MutablePropertyValues pvs = new MutablePropertyValues();
+			pvs.add("jedi", "true");
+
+			binder.bind(pvs);
+			binder.close();
+
+			assertThat(rod.isJedi()).as("did not change jedi").isFalse();
+			assertThat(binder.getBindingResult().getSuppressedFields()).containsExactly("jedi");
+		}
+		finally {
+			Locale.setDefault(defaultLocale);
+		}
+	}
+
+	@Test
 	void bindingWithOverlappingAllowedAndDisallowedFields() throws BindException {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod);
