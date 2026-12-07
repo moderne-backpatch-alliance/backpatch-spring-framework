@@ -2123,6 +2123,12 @@ controller-specific tweaking of the binding rules.
 	}
 ----
 
+[[mvc-ann-initbinder-model-design]]
+===== Model Design
+
+include::web-data-binding-model-design.adoc[]
+
+
 [[mvc-ann-webbindinginitializer]]
 ===== Configuring a custom WebBindingInitializer
 

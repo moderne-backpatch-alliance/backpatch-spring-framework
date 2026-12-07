@@ -1,5 +1,5 @@
 /*
- * Copyright 2002-2016 the original author or authors.
+ * Copyright 2002-2022 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,8 +25,10 @@ import java.io.ObjectOutputStream;
 import java.text.ParseException;
 import java.util.AbstractList;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
@@ -63,7 +65,6 @@ import org.springframework.tests.sample.beans.ITestBean;
 import org.springframework.tests.sample.beans.IndexedTestBean;
 import org.springframework.tests.sample.beans.SerializablePerson;
 import org.springframework.tests.sample.beans.TestBean;
-import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
 import static org.junit.Assert.*;
@@ -73,6 +74,7 @@ import static org.junit.Assert.*;
  * @author Juergen Hoeller
  * @author Rob Harrop
  * @author Kazuki Shimizu
+ * @author Sam Brannen
  */
 public class DataBinderTests {
 
@@ -192,6 +194,10 @@ public class DataBinderTests {
 		pvs.add("spouse.age", 32);
 
 		binder.bind(pvs);
+		binder.close();
+
+		assertEquals("Rod", rod.getName());
+		assertNull(rod.getSpouse());
 	}
 
 	@Test
@@ -700,18 +706,21 @@ public class DataBinderTests {
 	public void testBindingWithDisallowedFields() throws Exception {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod);
-		binder.setDisallowedFields("age");
+		binder.setDisallowedFields(" ", "\t", "favouriteColour", null, "age");
 		MutablePropertyValues pvs = new MutablePropertyValues();
 		pvs.add("name", "Rod");
 		pvs.add("age", "32x");
+		pvs.add("favouriteColour", "BLUE");
 
 		binder.bind(pvs);
 		binder.close();
-		assertTrue("changed name correctly", rod.getName().equals("Rod"));
-		assertTrue("did not change age", rod.getAge() == 0);
-		String[] disallowedFields = binder.getBindingResult().getSuppressedFields();
-		assertEquals(1, disallowedFields.length);
-		assertEquals("age", disallowedFields[0]);
+
+		assertEquals("changed name correctly", "Rod", rod.getName());
+		assertEquals("did not change age", 0, rod.getAge());
+		assertNull("did not change favourite colour", rod.getFavouriteColour());
+		String[] suppressedFields = binder.getBindingResult().getSuppressedFields();
+		assertEquals(2, suppressedFields.length);
+		assertEquals(new HashSet<>(Arrays.asList("age", "favouriteColour")), new HashSet<>(Arrays.asList(suppressedFields)));
 	}
 
 	@Test
@@ -738,7 +747,7 @@ public class DataBinderTests {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod);
 		binder.setAllowedFields("name", "age");
-		binder.setDisallowedFields("age");
+		binder.setDisallowedFields("AGE");
 		MutablePropertyValues pvs = new MutablePropertyValues();
 		pvs.add("name", "Rod");
 		pvs.add("age", "32x");
@@ -784,7 +793,7 @@ public class DataBinderTests {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod);
 		binder.setAllowedFields("someMap[key1]", "someMap[key2]");
-		binder.setDisallowedFields("someMap['key3']", "someMap[key4]");
+		binder.setDisallowedFields("someMap['KEY3']", "SomeMap[key4]");
 
 		MutablePropertyValues pvs = new MutablePropertyValues();
 		pvs.add("someMap[key1]", "value1");
@@ -794,14 +803,12 @@ public class DataBinderTests {
 
 		binder.bind(pvs);
 		binder.close();
-		assertEquals("value1", rod.getSomeMap().get("key1"));
-		assertEquals("value2", rod.getSomeMap().get("key2"));
-		assertNull(rod.getSomeMap().get("key3"));
-		assertNull(rod.getSomeMap().get("key4"));
-		String[] disallowedFields = binder.getBindingResult().getSuppressedFields();
-		assertEquals(2, disallowedFields.length);
-		assertTrue(ObjectUtils.containsElement(disallowedFields, "someMap[key3]"));
-		assertTrue(ObjectUtils.containsElement(disallowedFields, "someMap[key4]"));
+
+		Map<String, String> expected = new HashMap<>();
+		expected.put("key1", "value1");
+		expected.put("key2", "value2");
+		assertEquals(expected, rod.getSomeMap());
+		assertArrayEquals(new String[] {"someMap[key3]", "someMap[key4]"}, binder.getBindingResult().getSuppressedFields());
 	}
 
 	/**
