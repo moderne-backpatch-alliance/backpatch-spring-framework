@@ -917,4 +917,44 @@ public class UriComponentsBuilderTests {
 		assertNotEquals(uri1, uri2);
 	}
 
+	@Test // CVE-2024-22259
+	public void fromHttpUrlWithUserInfoContainingAtSign() {
+		UriComponents result = UriComponentsBuilder.fromHttpUrl("http://user@name@example.com/path").build();
+		assertEquals("user@name", result.getUserInfo());
+		assertEquals("example.com", result.getHost());
+		assertEquals("/path", result.getPath());
+	}
+
+	@Test // CVE-2024-22259
+	public void fromUriStringWithUserInfoContainingBracket() {
+		UriComponents result = UriComponentsBuilder.fromUriString("http://user[name@example.com/path").build();
+		assertEquals("user[name", result.getUserInfo());
+		assertEquals("example.com", result.getHost());
+		assertEquals("/path", result.getPath());
+	}
+
+	@Test(expected = IllegalArgumentException.class) // CVE-2024-22259
+	public void fromOriginHeaderWithUnclosedIpv6Host() {
+		UriComponentsBuilder.fromOriginHeader("http://[::1");
+	}
+
+	@Test // CVE-2024-22259
+	public void fromHttpUrlWithUnclosedIpv6Host() {
+		try {
+			UriComponentsBuilder.fromHttpUrl("http://[::1/path");
+			fail("Expected IllegalArgumentException");
+		}
+		catch (IllegalArgumentException ex) {
+			assertEquals("Invalid IPV6 host in [http://[::1/path]", ex.getMessage());
+		}
+	}
+
+	@Test // CVE-2024-22259
+	public void fromHttpUrlWithIpv6Host() {
+		UriComponents result = UriComponentsBuilder.fromHttpUrl("http://[::1]:8080/path").build();
+		assertEquals("[::1]", result.getHost());
+		assertEquals(8080, result.getPort());
+		assertEquals("/path", result.getPath());
+	}
+
 }
