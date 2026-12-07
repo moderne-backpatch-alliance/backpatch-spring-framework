@@ -1,5 +1,5 @@
 /*
- * Copyright 2002-2016 the original author or authors.
+ * Copyright 2002-2022 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -170,6 +170,19 @@ public class SimpleBrokerMessageHandlerTests {
 		assertEquals("joe", connectAckHeaders.getUser().getName());
 		assertArrayEquals(new long[] {10000, 10000},
 				SimpMessageHeaderAccessor.getHeartbeat(connectAckHeaders.getMessageHeaders()));
+	}
+
+	@Test
+	public void connectInConnectedSessionIsIgnored() {
+		this.messageHandler.start();
+
+		Message<String> connectMessage = createConnectMessage("sess1", new TestPrincipal("joe"), null);
+		this.messageHandler.setTaskScheduler(this.taskScheduler);
+		this.messageHandler.handleMessage(connectMessage);
+		this.messageHandler.handleMessage(connectMessage);
+
+		verify(this.clientOutboundChannel, times(1)).send(this.messageCaptor.capture());
+		assertEquals(SimpMessageType.CONNECT_ACK, SimpMessageHeaderAccessor.getMessageType(this.messageCaptor.getValue().getHeaders()));
 	}
 
 	@Test
