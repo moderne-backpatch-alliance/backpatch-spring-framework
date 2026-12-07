@@ -1014,4 +1014,24 @@ public class UriComponentsBuilderTests {
 		assertEquals("/path", result.getPath());
 	}
 
+	@Test // CVE-2024-22262
+	public void fromUriStringWithBackslashBeforeUserInfoDelimiter() {
+		UriComponents result = UriComponentsBuilder.fromUriString("http://example.com\\@other.example.org/path").build();
+		assertNull(result.getUserInfo());
+		assertEquals("example.com", result.getHost());
+	}
+
+	@Test // CVE-2024-22262
+	public void fromHttpUrlWithBackslashBeforeUserInfoDelimiter() {
+		UriComponents result = UriComponentsBuilder.fromHttpUrl("http://example.com\\@other.example.org/path").build();
+		assertNull(result.getUserInfo());
+		assertEquals("example.com", result.getHost());
+	}
+
+	@Test // CVE-2024-22262
+	public void fromHttpUrlWithBackslashInHost() {
+		UriComponents result = UriComponentsBuilder.fromHttpUrl("http://example.com\\other.example.org/path").build();
+		assertEquals("example.com", result.getHost());
+	}
+
 }
