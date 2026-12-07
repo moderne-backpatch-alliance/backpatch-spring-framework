@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.1.21.1-backpatch-00006
+release: 6.1.21.1-backpatch-00007
 baseline: v6.1.21+backpatch.baseline
 fixes:
   - cve: CVE-2025-41242
@@ -54,12 +54,20 @@ fixes:
     artifacts:
       - org.springframework:spring-webmvc
       - org.springframework:spring-webflux
-    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00006 (backpatch-spring-framework@0ad9ae9).
+    note: Carried from 6.1.21.1-backpatch-00006; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00006 (backpatch-spring-framework@0ad9ae9).
+  - cve: CVE-2026-22745
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/684b1e8a4b3df9589f3e9abb8c09a5e98a47e4b5
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-22745
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/237e597
+    basis: backport
+    artifacts:
+      - org.springframework:spring-core
+    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00007 (backpatch-spring-framework@237e597).
 tests:
-  commit: 0ad9ae97c4d71d5fe6aff83a70c1a599843a2239
+  commit: 237e597f9e863a940891237287caa2ec2cf35ca0
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.2 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-webmvc-6.1.21.1-backpatch-00006-tests.zip
-  report_sha256: acd57a90320c27e265a61f16e2bec356e2f034828a2057827d0f1c46f75fe0bc
+  report: spring-core-6.1.21.1-backpatch-00007-tests.zip
+  report_sha256: d78488b7f04b7f91ffd94bc9c2137775b3f94b3904d3d9ebc55fe54b133281d3
   result: pass
-  note: 13029 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
+  note: 13031 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
