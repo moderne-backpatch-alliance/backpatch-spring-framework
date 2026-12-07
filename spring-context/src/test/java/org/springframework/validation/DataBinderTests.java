@@ -745,6 +745,21 @@ class DataBinderTests {
 	}
 
 	@Test
+	void disallowedFieldMatchWithDottedAndDotlessI() throws BindException {
+		DataBinder binder = new DataBinder(new TestBean());
+		binder.setDisallowedFields("jedi");
+		MutablePropertyValues pvs = new MutablePropertyValues();
+		pvs.add("jed\u0130", "true");
+		pvs.add("jed\u0131", "true");
+
+		binder.bind(pvs);
+		binder.close();
+
+		assertThat(binder.getBindingResult().getSuppressedFields())
+				.containsExactlyInAnyOrder("jed\u0130", "jed\u0131");
+	}
+
+	@Test
 	void bindingWithOverlappingAllowedAndDisallowedFields() throws BindException {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod);
