@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.3.30.RELEASE-backpatch-00003
+release: 4.3.30.RELEASE-backpatch-00004
 baseline: v4.3.30.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -26,12 +26,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-beans
-    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00003 (backpatch-spring-framework@1fa3235..d965c6d).
+    note: Carried from 4.3.30.RELEASE-backpatch-00003; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00003 (backpatch-spring-framework@1fa3235..d965c6d).
+  - cve: CVE-2022-22968
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/833e750175349ab4fd502109a8b41af77e25cdea
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-22968
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/745a200
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-context
+    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00004 (backpatch-spring-framework@745a200).
 tests:
-  commit: d965c6dd5f124872deded5f79b16cdc67ba69fc2
-  command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test (Gradle 4.10.2 wrapper of the repository; the report decides)
+  commit: 745a200a30609505f71ec26da1e77ba70a54f948
+  command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test (Gradle 4.10.2 wrapper of the repository; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-beans-4.3.30.RELEASE-backpatch-00003-tests.zip
-  report_sha256: 2667c4d5b67da10d9dd59156b4a1f31446b235cef14009761012f7a576c5e82e
+  report: spring-context-4.3.30.RELEASE-backpatch-00004-tests.zip
+  report_sha256: 8fbe41edf98a76618bc1323b7643dba034d7a9df113fd34ac437a5069462edc6
   result: pass
-  note: 3544 tests at the patch commit, 52 of them skipped by the suite, 0 failed, 0 errors.
+  note: 6618 tests at the patch commit, 116 of them skipped by the suite, 0 failed, 0 errors.
