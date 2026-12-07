@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.1.21.1-backpatch-00012
+release: 6.1.21.1-backpatch-00013
 baseline: v6.1.21+backpatch.baseline
 fixes:
   - cve: CVE-2025-41242
@@ -105,12 +105,21 @@ fixes:
     artifacts:
       - org.springframework:spring-webmvc
       - org.springframework:spring-webflux
-    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00012 (backpatch-spring-framework@a6adb62).
+    note: Carried from 6.1.21.1-backpatch-00012; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00012 (backpatch-spring-framework@a6adb62).
+  - cve: CVE-2026-41844
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/3aaec987651cf82fd4ed7e0ed9b3deddcdf58853
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41844
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/0638134
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-webmvc
+      - org.springframework:spring-webflux
+    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00013 (backpatch-spring-framework@0638134).
 tests:
-  commit: a6adb622265766e24a792f58a8da225647840354
+  commit: 06381349172464657fced77cb6ad8b4c9fda2f95
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.2 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-webmvc-6.1.21.1-backpatch-00012-tests.zip
-  report_sha256: 6f6bc4d3dc041a5a4b588e786b33cd65f7b0caea0b6ccb512cb3c591d26ffe7a
+  report: spring-webmvc-6.1.21.1-backpatch-00013-tests.zip
+  report_sha256: 175fc4f72409aba22e271b45b9bf83254d0b95e9d93a9e428f008c7b7e9b166d
   result: pass
-  note: 13040 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
+  note: 13045 tests at the patch commit, 56 of them skipped by the suite, 0 failed, 0 errors.
