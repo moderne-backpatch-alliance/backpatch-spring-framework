@@ -210,6 +210,20 @@ public class EvaluationTests extends AbstractExpressionTests {
 		}
 	}
 
+	@Test
+	public void matchesWithPatternLengthThreshold() {
+		String pattern = "(0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789" +
+				"0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789" +
+				"01234567890123456789012345678901234567890123456789|abc)";
+		assertEquals(256, pattern.length());
+		Expression expr = parser.parseExpression("'abc' matches '" + pattern + "'");
+		assertTrue(expr.getValue(context, Boolean.class));
+
+		pattern += "?";
+		assertEquals(257, pattern.length());
+		evaluateAndCheckError("'abc' matches '" + pattern + "'", Boolean.class, SpelMessage.MAX_REGEX_LENGTH_EXCEEDED);
+	}
+
 	// mixing operators
 	@Test
 	public void testMixingOperators01() {
