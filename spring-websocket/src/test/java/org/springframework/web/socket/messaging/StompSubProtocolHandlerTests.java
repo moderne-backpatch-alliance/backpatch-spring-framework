@@ -382,6 +382,34 @@ public class StompSubProtocolHandlerTests {
 	}
 
 	@Test
+	public void handleMessageFromClientWithoutConnect() {
+		TextMessage textMessage = StompTextMessageBuilder.create(StompCommand.SEND)
+				.headers("destination:/foo").build();
+
+		this.protocolHandler.afterSessionStarted(this.session, this.channel);
+		this.protocolHandler.handleMessageFromClient(this.session, textMessage, this.channel);
+
+		verify(this.channel, never()).send(any());
+		assertEquals(1, this.session.getSentMessages().size());
+		TextMessage actual = (TextMessage) this.session.getSentMessages().get(0);
+		assertTrue(actual.getPayload().startsWith("ERROR"));
+	}
+
+	@Test
+	public void handleMessageFromClientWithSecondConnect() {
+		TextMessage textMessage = StompTextMessageBuilder.create(StompCommand.CONNECT).build();
+
+		this.protocolHandler.afterSessionStarted(this.session, this.channel);
+		this.protocolHandler.handleMessageFromClient(this.session, textMessage, this.channel);
+		this.protocolHandler.handleMessageFromClient(this.session, textMessage, this.channel);
+
+		verify(this.channel, times(1)).send(any());
+		assertEquals(1, this.session.getSentMessages().size());
+		TextMessage actual = (TextMessage) this.session.getSentMessages().get(0);
+		assertTrue(actual.getPayload().startsWith("ERROR"));
+	}
+
+	@Test
 	public void handleMessageFromClientWithInvalidStompCommand() {
 
 		TextMessage textMessage = new TextMessage("FOO\n\n\0");
