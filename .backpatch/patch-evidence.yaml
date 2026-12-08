@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.0.23.1-backpatch-00007
+release: 6.0.23.1-backpatch-00008
 baseline: v6.0.23+backpatch.baseline
 fixes:
   - cve: CVE-2024-38816
@@ -63,12 +63,20 @@ fixes:
     artifacts:
       - org.springframework:spring-core
       - org.springframework:spring-web
-    note: New in this release; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00007 (backpatch-spring-framework@5a2c40f).
+    note: Carried from 6.0.23.1-backpatch-00007; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00007 (backpatch-spring-framework@5a2c40f).
+  - cve: CVE-2025-41254
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/c88bfc54c9256e3c07511aa303be2b136c03e0e2
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-41254
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/54f2db8
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-websocket
+    note: New in this release; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00008 (backpatch-spring-framework@54f2db8).
 tests:
-  commit: 5a2c40f9ec5cbe3dc5f885fa84a7b8f464bd3c17
+  commit: 54f2db8960df15a265a21cdbf6550a7eba117352
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-context:test :spring-web:test :spring-webmvc:test :spring-webflux:test :spring-websocket:test --continue (the tag's Gradle 8.9 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Gradle wrapper of the repository
-  report: spring-core-6.0.23.1-backpatch-00007-tests.zip
-  report_sha256: 7acb243b67e6ab0cac07577a9867199e32da5c03ead7197ca82353b2a1606c71
+  report: spring-websocket-6.0.23.1-backpatch-00008-tests.zip
+  report_sha256: 7dd61e8fd3460b486315c77efeb668de3fee24e1379fc1c796360399ce331e55
   result: pass
-  note: "15837 tests at the patch commit, 114 of them skipped by the suite, 2 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.springframework.web.reactive.result.view.freemarker.FreeMarkerMacroTests#age() (red at the baseline v6.0.23 in the Liberica 17 Docker suite: FreeMarker 2.3.32 resolves ${command.age} to a method+sequence (NonStringOrTemplateOutputException), not TestBean's getAge(); unrelated to the fix); org.springframework.web.servlet.view.freemarker.FreeMarkerMacroTests#testAge() (red at the baseline v6.0.23 in the Liberica 17 Docker suite: FreeMarker 2.3.32 resolves ${command.age} to a method+sequence (NonStringOrTemplateOutputException), not TestBean's getAge(); unrelated to the fix)."
+  note: "15839 tests at the patch commit, 114 of them skipped by the suite, 2 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.springframework.web.reactive.result.view.freemarker.FreeMarkerMacroTests#age() (red at the baseline v6.0.23 in the Liberica 17 Docker suite: FreeMarker 2.3.32 resolves ${command.age} to a method+sequence (NonStringOrTemplateOutputException), not TestBean's getAge(); unrelated to the fix); org.springframework.web.servlet.view.freemarker.FreeMarkerMacroTests#testAge() (red at the baseline v6.0.23 in the Liberica 17 Docker suite: FreeMarker 2.3.32 resolves ${command.age} to a method+sequence (NonStringOrTemplateOutputException), not TestBean's getAge(); unrelated to the fix)."
