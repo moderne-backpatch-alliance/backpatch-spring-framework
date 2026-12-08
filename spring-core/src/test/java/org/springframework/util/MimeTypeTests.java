@@ -97,7 +97,7 @@ public class MimeTypeTests {
 		assertEquals("\"application/soap+xml;action=\\\"https://x.y.z\\\"\"", mimeType.getParameter("type"));
 	}
 
-	@Test
+	@Test  // gh-36730
 	public void parseParameterWithQuotedPair() {
 		String s = "text/plain;twelve=\"1\\\"2\"";
 		MimeType mimeType = MimeType.valueOf(s);
@@ -265,6 +265,17 @@ public class MimeTypeTests {
 	@Test(expected = InvalidMimeTypeException.class)
 	public void parseMimeTypeIllegalQuotedParameterValue() {
 		MimeTypeUtils.parseMimeType("audio/*;attr=\"");
+	}
+
+	@Test  // gh-36971
+	public void parseMimeTypeWrappedInQuotes() {
+		try {
+			MimeTypeUtils.parseMimeType("\"application/xml\"");
+			fail("Expected InvalidMimeTypeException");
+		}
+		catch (InvalidMimeTypeException ex) {
+			assertTrue(ex.getMessage(), ex.getMessage().contains("Invalid token character '\"'"));
+		}
 	}
 
 	@Test
