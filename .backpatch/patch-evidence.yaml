@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.3.30.RELEASE-backpatch-00011
+release: 4.3.30.RELEASE-backpatch-00012
 baseline: v4.3.30.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -90,12 +90,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00011 (backpatch-spring-framework@f70d58e).
+    note: Carried from 4.3.30.RELEASE-backpatch-00011; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00011 (backpatch-spring-framework@f70d58e).
+  - cve: CVE-2024-38808
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/f44d13cb7816e586b86c02421af4f5498391111c
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-38808
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/4a9bbb8
+    basis: backport
+    artifacts:
+      - org.springframework:spring-expression
+    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00012 (backpatch-spring-framework@4a9bbb8).
 tests:
-  commit: f70d58e7cac8ef002b1bbf40b483e0560527d074
-  command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test :spring-messaging:test (Gradle 4.10.2 wrapper of the repository; the report decides)
+  commit: 4a9bbb81737abf6919037f5fe1500b67cd791628
+  command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test :spring-messaging:test :spring-core:test :spring-websocket:test :spring-webmvc:test (Gradle 4.10.2 wrapper of the repository; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-web-4.3.30.RELEASE-backpatch-00011-tests.zip
-  report_sha256: 8a8880c23415f0921235c9dcf0484a4deae19b3200662318e61b73c41ad63687
+  report: spring-expression-4.3.30.RELEASE-backpatch-00012-tests.zip
+  report_sha256: 940ad4898ec3f702acd7c669b76b2029bd80a2e658e20241b1199d0679295b83
   result: pass
-  note: 7171 tests at the patch commit, 116 of them skipped by the suite, 0 failed, 0 errors.
+  note: 11698 tests at the patch commit, 174 of them skipped by the suite, 0 failed, 0 errors.
