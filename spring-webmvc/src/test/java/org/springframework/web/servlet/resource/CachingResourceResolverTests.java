@@ -122,6 +122,19 @@ public class CachingResourceResolverTests {
 	}
 
 	@Test
+	public void resolveResourceAcceptEncodingMatchedAsWholeTokenInCacheKey() {
+		String file = "bar.css";
+
+		MockHttpServletRequest request = new MockHttpServletRequest("GET", file);
+		request.addHeader("Accept-Encoding", "notgzip");
+		Resource expected = this.chain.resolveResource(request, file, this.locations);
+		String cacheKey = CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + file;
+
+		assertNotNull(this.cache.get(cacheKey));
+		assertEquals(expected, this.cache.get(cacheKey).get());
+	}
+
+	@Test
 	public void resolveResourceNoAcceptEncodingInCacheKey() {
 		String file = "bar.css";
 
