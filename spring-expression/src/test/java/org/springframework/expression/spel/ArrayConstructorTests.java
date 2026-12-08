@@ -1,5 +1,5 @@
 /*
- * Copyright 2002-2022 the original author or authors.
+ * Copyright 2002-2024 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,10 @@ package org.springframework.expression.spel;
 
 import org.junit.Test;
 
+import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.Expression;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.expression.spel.support.SimpleEvaluationContext;
 
 import static org.junit.Assert.*;
 
@@ -27,6 +29,7 @@ import static org.junit.Assert.*;
  * Test construction of arrays.
  *
  * @author Andy Clement
+ * @author Juergen Hoeller
  */
 public class ArrayConstructorTests extends AbstractExpressionTests {
 
@@ -113,6 +116,18 @@ public class ArrayConstructorTests extends AbstractExpressionTests {
 	@Test
 	public void constructorInvocation03() {
 		evaluateAndCheckError("new String[]", SpelMessage.MISSING_ARRAY_DIMENSION);
+	}
+
+	@Test
+	public void noArrayConstruction() {
+		EvaluationContext context = SimpleEvaluationContext.forReadWriteDataBinding().build();
+		try {
+			parser.parseExpression("new int[2]").getValue(context);
+			fail("Expected SpelEvaluationException");
+		}
+		catch (SpelEvaluationException ex) {
+			// expected
+		}
 	}
 
 	public void constructorInvocation04() {
