@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 5.3.39.1-backpatch-00040
+release: 5.3.39.1-backpatch-00041
 baseline: v5.3.39+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -362,12 +362,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-core
-    note: New in this release; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00040 (backpatch-spring-framework@5bf6b0f).
+    note: Carried from 5.3.39.1-backpatch-00040; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00040 (backpatch-spring-framework@5bf6b0f).
+  - cve: CVE-2026-59281
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/ac0f8be0d821d0a51f02b4ef504755ff35ccd464
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59281
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/9e7fc0c
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-web
+    note: New in this release; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00041 (backpatch-spring-framework@9e7fc0c).
 tests:
-  commit: 5bf6b0fa6346519b287fabe1ffc6cdbeed6ebec5
-  command: gradlew test on spring-core, -context, -expression, -web, -webflux, -webmvc and -websocket, --continue
-  runtime: Temurin 8 (Linux aarch64, Docker eclipse-temurin:8-jdk on the Mac), Gradle 7.5.1
-  report: spring-core-5.3.39.1-backpatch-00040-tests.zip
-  report_sha256: c0af3243026951efe2358a69d4a17819a1640aa82a77cf8cd6e11be5962682b7
+  commit: 9e7fc0cb24d605c280334faab32ba6919d193bfb
+  command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-web:test --continue (the tag's Gradle 7.5.1 wrapper on Zulu 1.8.0_382; the report decides)
+  runtime: OpenJDK 1.8.0_382 (Zulu), Gradle 7.5.1 wrapper of the repository
+  report: spring-web-5.3.39.1-backpatch-00041-tests.zip
+  report_sha256: af4928d962ac452471b410a96991cb8881375803ffdb3be952def3c71418b710
   result: pass
-  note: 15515 tests at the patch commit, 110 of them skipped by the suite, 0 failed, 0 errors. The suite ran on 2026-11-20 in an eclipse-temurin:8-jdk container (Linux aarch64) on the Mac, Gradle build cache off, not on the Mac host, at a source commit whose tree equals this patch commit outside .backpatch; the Mac host fails embedded-server webflux tests on random localhost ports, baseline included; the same container run at the released 00032 commit gave the devpod's results, module for module.
+  note: 2649 tests at the patch commit, 7 of them skipped by the suite, 0 failed, 0 errors.
