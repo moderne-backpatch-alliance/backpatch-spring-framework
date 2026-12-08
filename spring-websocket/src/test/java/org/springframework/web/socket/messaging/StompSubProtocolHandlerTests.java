@@ -62,6 +62,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -405,6 +406,34 @@ class StompSubProtocolHandlerTests {
 				user-name:__pete__@gmail.com
 
 				\u0000""");
+	}
+
+	@Test
+	void handleMessageFromClientWithoutConnect() {
+		TextMessage textMessage = StompTextMessageBuilder.create(StompCommand.SEND)
+				.headers("destination:/foo").build();
+
+		this.protocolHandler.afterSessionStarted(this.session, this.channel);
+		this.protocolHandler.handleMessageFromClient(this.session, textMessage, this.channel);
+
+		verify(this.channel, never()).send(any());
+		assertThat(this.session.getSentMessages()).hasSize(1);
+		TextMessage actual = (TextMessage) this.session.getSentMessages().get(0);
+		assertThat(actual.getPayload()).startsWith("ERROR");
+	}
+
+	@Test
+	void handleMessageFromClientWithSecondConnect() {
+		TextMessage textMessage = StompTextMessageBuilder.create(StompCommand.CONNECT).build();
+
+		this.protocolHandler.afterSessionStarted(this.session, this.channel);
+		this.protocolHandler.handleMessageFromClient(this.session, textMessage, this.channel);
+		this.protocolHandler.handleMessageFromClient(this.session, textMessage, this.channel);
+
+		verify(this.channel, times(1)).send(any());
+		assertThat(this.session.getSentMessages()).hasSize(1);
+		TextMessage actual = (TextMessage) this.session.getSentMessages().get(0);
+		assertThat(actual.getPayload()).startsWith("ERROR");
 	}
 
 	@Test
