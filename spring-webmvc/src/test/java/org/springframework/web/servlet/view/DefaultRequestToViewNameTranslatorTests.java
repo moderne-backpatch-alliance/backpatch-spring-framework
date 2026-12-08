@@ -1,5 +1,5 @@
 /*
- * Copyright 2002-2012 the original author or authors.
+ * Copyright 2002-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,13 +19,17 @@ package org.springframework.web.servlet.view;
 import org.junit.Before;
 import org.junit.Test;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.test.MockHttpServletRequest;
+import org.springframework.mock.web.test.MockHttpServletResponse;
+import org.springframework.web.servlet.mvc.annotation.ResponseStatusExceptionResolver;
 
 import static org.junit.Assert.*;
 
 /**
  * @author Rick Evans
  * @author Juergen Hoeller
+ * @author Sebastien Deleuze
  */
 public final class DefaultRequestToViewNameTranslatorTests {
 
@@ -130,6 +134,33 @@ public final class DefaultRequestToViewNameTranslatorTests {
 		}
 	}
 
+
+	@Test
+	public void getViewNameWithRedirectPrefixFails() {
+		request.setRequestURI(CONTEXT_PATH + "/" + UrlBasedViewResolver.REDIRECT_URL_PREFIX + VIEW_NAME);
+		assertBadRequest();
+	}
+
+	@Test
+	public void getViewNameWithForwardPrefixFails() {
+		request.setRequestURI(CONTEXT_PATH + "/" + UrlBasedViewResolver.FORWARD_URL_PREFIX + VIEW_NAME);
+		assertBadRequest();
+	}
+
+
+	private void assertBadRequest() {
+		RuntimeException failure = null;
+		try {
+			this.translator.getViewName(this.request);
+		}
+		catch (RuntimeException ex) {
+			failure = ex;
+		}
+		assertNotNull("Expected the view name to be rejected", failure);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		new ResponseStatusExceptionResolver().resolveException(this.request, response, null, failure);
+		assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+	}
 
 	private void assertViewName(String expectedViewName) {
 		String actualViewName = this.translator.getViewName(this.request);
