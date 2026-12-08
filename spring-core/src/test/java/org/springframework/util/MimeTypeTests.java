@@ -117,6 +117,14 @@ class MimeTypeTests {
 	}
 
 	@Test
+	void parseParameterAfterQuotedPair() {
+		String s = "multipart/form-data;a=\"\\\"\";boundary=x";
+		MimeType mimeType = MimeType.valueOf(s);
+		assertThat(mimeType.getParameter("a")).isEqualTo("\"\\\"\"");
+		assertThat(mimeType.getParameter("boundary")).isEqualTo("x");
+	}
+
+	@Test
 	void withConversionService() {
 		ConversionService conversionService = new DefaultConversionService();
 		assertThat(conversionService.canConvert(String.class, MimeType.class)).isTrue();
