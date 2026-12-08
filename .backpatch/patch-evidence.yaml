@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.3.30.RELEASE-backpatch-00016
+release: 4.3.30.RELEASE-backpatch-00017
 baseline: v4.3.30.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -131,12 +131,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-websocket
-    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00016 (backpatch-spring-framework@820fdfd..4e361ad).
+    note: Carried from 4.3.30.RELEASE-backpatch-00016; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00016 (backpatch-spring-framework@820fdfd..4e361ad).
+  - cve: CVE-2026-22741
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/e607f1c30fd99e146cdaf186c56d1f1275e3fbc1
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-22741
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/compare/6cafbe1~1...b62a49a
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-webmvc
+    note: New in this release; ported onto 4.3.30.RELEASE; fixed at 4.3.30.RELEASE-backpatch-00017 (backpatch-spring-framework@6cafbe1..b62a49a).
 tests:
-  commit: 4e361ad6e823a9481abda41af7b34fe75de101d4
+  commit: b62a49ad9026b7324e7145f08cbc032a8f4e5abc
   command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test :spring-messaging:test :spring-core:test :spring-websocket:test :spring-webmvc:test (Gradle 4.10.2 wrapper of the repository; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-websocket-4.3.30.RELEASE-backpatch-00016-tests.zip
-  report_sha256: 41df69d3d7bfeefcab48c0e5e96f578b4ebe811c85f4c9d178e4233a669b7306
+  report: spring-webmvc-4.3.30.RELEASE-backpatch-00017-tests.zip
+  report_sha256: 0d9d4820f64be457a31927ee80c8725b2569661c4c4959eaa74cdfe434d387c7
   result: pass
-  note: 11707 tests at the patch commit, 174 of them skipped by the suite, 0 failed, 0 errors.
+  note: 11709 tests at the patch commit, 174 of them skipped by the suite, 0 failed, 0 errors.
