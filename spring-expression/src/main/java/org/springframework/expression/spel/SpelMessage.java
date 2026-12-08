@@ -295,7 +295,11 @@ public enum SpelMessage {
 
 	/** @since 6.1.15 */
 	UNSUPPORTED_CHARACTER(Kind.ERROR, 1082,
-			"Unsupported character ''{0}'' ({1}) encountered in expression");
+			"Unsupported character ''{0}'' ({1}) encountered in expression"),
+
+	/** @since 6.2.19 */
+	MAX_OPERATIONS_EXCEEDED(Kind.ERROR, 1085,
+			"SpEL expression evaluation exceeded the threshold of ''{0}'' operations");
 
 
 	private final Kind kind;
