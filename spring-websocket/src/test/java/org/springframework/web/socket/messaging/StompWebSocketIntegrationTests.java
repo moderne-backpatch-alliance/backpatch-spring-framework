@@ -88,8 +88,9 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 
 	@Test
 	public void sendMessageToController() throws Exception {
+		TextMessage m0 = create(StompCommand.CONNECT).headers("accept-version:1.1").build();
 		TextMessage message = create(StompCommand.SEND).headers("destination:/app/simple").build();
-		WebSocketSession session = doHandshake(new TestClientWebSocketHandler(0, message), "/ws").get();
+		WebSocketSession session = doHandshake(new TestClientWebSocketHandler(0, m0, message), "/ws").get();
 
 		SimpleController controller = this.wac.getBean(SimpleController.class);
 		try {
@@ -102,12 +103,13 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 
 	@Test
 	public void sendMessageToControllerAndReceiveReplyViaTopic() throws Exception {
+		TextMessage m0 = create(StompCommand.CONNECT).headers("accept-version:1.1").build();
 		TextMessage message1 = create(StompCommand.SUBSCRIBE)
 				.headers("id:subs1", "destination:/topic/increment").build();
 		TextMessage message2 = create(StompCommand.SEND)
 				.headers("destination:/app/increment").body("5").build();
 
-		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, message1, message2);
+		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m0, message1, message2);
 		WebSocketSession session = doHandshake(clientHandler, "/ws").get();
 
 		try {
@@ -121,10 +123,11 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 	// SPR-10930
 	@Test
 	public void sendMessageToBrokerAndReceiveReplyViaTopic() throws Exception {
+		TextMessage m0 = create(StompCommand.CONNECT).headers("accept-version:1.1").build();
 		TextMessage m1 = create(StompCommand.SUBSCRIBE).headers("id:subs1", "destination:/topic/foo").build();
 		TextMessage m2 = create(StompCommand.SEND).headers("destination:/topic/foo").body("5").build();
 
-		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m1, m2);
+		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m0, m1, m2);
 		WebSocketSession session = doHandshake(clientHandler, "/ws").get();
 
 		try {
@@ -142,9 +145,10 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 	@Test
 	public void sendSubscribeToControllerAndReceiveReply() throws Exception {
 		String destHeader = "destination:/app/number";
+		TextMessage m0 = create(StompCommand.CONNECT).headers("accept-version:1.1").build();
 		TextMessage message = create(StompCommand.SUBSCRIBE).headers("id:subs1", destHeader).build();
 
-		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, message);
+		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m0, message);
 		WebSocketSession session = doHandshake(clientHandler, "/ws").get();
 
 		try {
@@ -161,10 +165,11 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 	@Test
 	public void handleExceptionAndSendToUser() throws Exception {
 		String destHeader = "destination:/user/queue/error";
+		TextMessage m0 = create(StompCommand.CONNECT).headers("accept-version:1.1").build();
 		TextMessage m1 = create(StompCommand.SUBSCRIBE).headers("id:subs1", destHeader).build();
 		TextMessage m2 = create(StompCommand.SEND).headers("destination:/app/exception").build();
 
-		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m1, m2);
+		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m0, m1, m2);
 		WebSocketSession session = doHandshake(clientHandler, "/ws").get();
 
 		try {
@@ -181,12 +186,13 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 
 	@Test
 	public void webSocketScope() throws Exception {
+		TextMessage m0 = create(StompCommand.CONNECT).headers("accept-version:1.1").build();
 		TextMessage message1 = create(StompCommand.SUBSCRIBE)
 				.headers("id:subs1", "destination:/topic/scopedBeanValue").build();
 		TextMessage message2 = create(StompCommand.SEND)
 				.headers("destination:/app/scopedBeanValue").build();
 
-		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, message1, message2);
+		TestClientWebSocketHandler clientHandler = new TestClientWebSocketHandler(1, m0, message1, message2);
 		WebSocketSession session = doHandshake(clientHandler, "/ws").get();
 
 		try {
@@ -302,15 +308,20 @@ public class StompWebSocketIntegrationTests extends AbstractWebSocketIntegration
 
 		@Override
 		public void afterConnectionEstablished(WebSocketSession session) throws Exception {
-			for (TextMessage message : this.messagesToSend) {
-				session.sendMessage(message);
-			}
+			session.sendMessage(this.messagesToSend[0]);
 		}
 
 		@Override
 		protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-			this.actual.add(message);
-			this.latch.countDown();
+			if (message.getPayload().startsWith("CONNECTED")) {
+				for (int i = 1; i < this.messagesToSend.length; i++) {
+					session.sendMessage(this.messagesToSend[i]);
+				}
+			}
+			else {
+				this.actual.add(message);
+				this.latch.countDown();
+			}
 		}
 	}
 

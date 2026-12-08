@@ -95,10 +95,19 @@ public class WebSocketMessageBrokerConfigurationSupportTests {
 		webSocketHandler.afterConnectionEstablished(session);
 
 		webSocketHandler.handleMessage(session,
+				StompTextMessageBuilder.create(StompCommand.CONNECT).headers("destination:/foo").build());
+
+		webSocketHandler.handleMessage(session,
 				StompTextMessageBuilder.create(StompCommand.SEND).headers("destination:/foo").build());
 
 		Message<?> message = channel.messages.get(0);
 		StompHeaderAccessor accessor = StompHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+		assertNotNull(accessor);
+		assertFalse(accessor.isMutable());
+		assertEquals(SimpMessageType.CONNECT, accessor.getMessageType());
+
+		message = channel.messages.get(1);
+		accessor = StompHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 		assertNotNull(accessor);
 		assertFalse(accessor.isMutable());
 		assertEquals(SimpMessageType.MESSAGE, accessor.getMessageType());

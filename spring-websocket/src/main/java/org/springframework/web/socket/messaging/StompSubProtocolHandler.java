@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.commons.logging.Log;
@@ -105,7 +106,7 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 
 	private MessageHeaderInitializer headerInitializer;
 
-	private final Map<String, Principal> stompAuthentications = new ConcurrentHashMap<String, Principal>();
+	private final ConcurrentMap<String, SessionInfo> sessions = new ConcurrentHashMap<String, SessionInfo>();
 
 	private Boolean immutableMessageInterceptorPresent;
 
@@ -268,15 +269,31 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 			return;
 		}
 
-		for (Message<byte[]> message : messages) {
-			try {
-				StompHeaderAccessor headerAccessor =
-						MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+		SessionInfo info = this.sessions.get(session.getId());
 
-				headerAccessor.setSessionId(session.getId());
+		for (Message<byte[]> message : messages) {
+			StompHeaderAccessor headerAccessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+
+			StompCommand command = headerAccessor.getCommand();
+			boolean isConnect = (StompCommand.CONNECT.equals(command) || StompCommand.STOMP.equals(command));
+			String sessionId = session.getId();
+			boolean sent = false;
+
+			try {
+				if (isConnect) {
+					info = new SessionInfo(session.getPrincipal());
+					SessionInfo prevInfo = this.sessions.putIfAbsent(sessionId, info);
+					Assert.state(prevInfo == null, "Session already exists");
+				}
+				else {
+					Assert.state(info != null, "Unknown session: " + sessionId);
+				}
+
+				headerAccessor.setSessionId(sessionId);
 				headerAccessor.setSessionAttributes(session.getAttributes());
 				headerAccessor.setUser(getUser(session));
 				headerAccessor.setHeader(SimpMessageHeaderAccessor.HEART_BEAT_HEADER, headerAccessor.getHeartbeat());
+
 				if (!detectImmutableMessageInterceptor(outputChannel)) {
 					headerAccessor.setImmutable();
 				}
@@ -285,8 +302,6 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 					logger.trace("From client: " + headerAccessor.getShortLogMessage(message.getPayload()));
 				}
 
-				StompCommand command = headerAccessor.getCommand();
-				boolean isConnect = StompCommand.CONNECT.equals(command);
 				if (isConnect) {
 					this.stats.incrementConnectCount();
 				}
@@ -296,14 +311,11 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 
 				try {
 					SimpAttributesContextHolder.setAttributesFromMessage(message);
-					boolean sent = outputChannel.send(message);
+					sent = outputChannel.send(message);
 
 					if (sent) {
 						if (isConnect) {
-							Principal user = headerAccessor.getUser();
-							if (user != null && user != session.getPrincipal()) {
-								this.stompAuthentications.put(session.getId(), user);
-							}
+							info.setStompUser(headerAccessor.getUser());
 						}
 						if (this.eventPublisher != null) {
 							if (isConnect) {
@@ -325,16 +337,21 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 			catch (Throwable ex) {
 				if (logger.isErrorEnabled()) {
 					logger.error("Failed to send client message to application via MessageChannel" +
-							" in session " + session.getId() + ". Sending STOMP ERROR to client.", ex);
+							" in session " + sessionId + ". Sending STOMP ERROR to client.", ex);
 				}
 				handleError(session, ex, message);
+			}
+
+			if (!sent && isConnect) {
+				this.sessions.remove(sessionId);
+				break;
 			}
 		}
 	}
 
 	private Principal getUser(WebSocketSession session) {
-		Principal user = this.stompAuthentications.get(session.getId());
-		return user != null ? user : session.getPrincipal();
+		SessionInfo info = this.sessions.get(session.getId());
+		return (info != null ? info.getUser() : session.getPrincipal());
 	}
 
 	@SuppressWarnings("deprecation")
@@ -644,7 +661,7 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 			outputChannel.send(message);
 		}
 		finally {
-			this.stompAuthentications.remove(session.getId());
+			this.sessions.remove(session.getId());
 			SimpAttributesContextHolder.resetAttributes();
 			simpAttributes.sessionCompleted();
 		}
@@ -664,6 +681,28 @@ public class StompSubProtocolHandler implements SubProtocolHandler, ApplicationE
 	@Override
 	public String toString() {
 		return "StompSubProtocolHandler" + getSupportedProtocols();
+	}
+
+
+	private static class SessionInfo {
+
+		private final Principal webSocketUser;
+
+		private volatile Principal stompUser;
+
+		SessionInfo(Principal user) {
+			this.webSocketUser = user;
+		}
+
+		public Principal getUser() {
+			return (this.stompUser != null ? this.stompUser : this.webSocketUser);
+		}
+
+		public void setStompUser(Principal stompUser) {
+			if (stompUser != null && stompUser != this.webSocketUser) {
+				this.stompUser = stompUser;
+			}
+		}
 	}
 
 
