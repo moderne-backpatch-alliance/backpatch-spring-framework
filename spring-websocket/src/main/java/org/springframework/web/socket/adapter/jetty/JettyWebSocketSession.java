@@ -1,5 +1,5 @@
 /*
- * Copyright 2002-2017 the original author or authors.
+ * Copyright 2002-2018 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,6 @@ import org.eclipse.jetty.websocket.api.extensions.ExtensionConfig;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
@@ -87,7 +86,7 @@ public class JettyWebSocketSession extends AbstractWebSocketSession<Session> {
 	}
 
 
-	private String id;
+	private final String id;
 
 	private URI uri;
 
@@ -117,13 +116,13 @@ public class JettyWebSocketSession extends AbstractWebSocketSession<Session> {
 	 */
 	public JettyWebSocketSession(Map<String, Object> attributes, Principal user) {
 		super(attributes);
+		this.id = idGenerator.generateId().toString();
 		this.user = user;
 	}
 
 
 	@Override
 	public String getId() {
-		checkNativeSessionInitialized();
 		return this.id;
 	}
 
@@ -210,7 +209,6 @@ public class JettyWebSocketSession extends AbstractWebSocketSession<Session> {
 	}
 
 	private void initializeJettySessionDirectly(Session session) {
-		this.id = ObjectUtils.getIdentityHexString(getNativeSession());
 		this.uri = session.getUpgradeRequest().getRequestURI();
 
 		HttpHeaders headers = new HttpHeaders();
@@ -241,7 +239,6 @@ public class JettyWebSocketSession extends AbstractWebSocketSession<Session> {
 		Object request = ReflectionUtils.invokeMethod(getUpgradeRequest, session);
 		Object response = ReflectionUtils.invokeMethod(getUpgradeResponse, session);
 
-		this.id = ObjectUtils.getIdentityHexString(getNativeSession());
 		this.uri = (URI) ReflectionUtils.invokeMethod(getRequestURI, request);
 
 		HttpHeaders headers = new HttpHeaders();
