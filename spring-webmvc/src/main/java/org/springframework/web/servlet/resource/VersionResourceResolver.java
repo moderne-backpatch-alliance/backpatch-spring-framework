@@ -174,6 +174,9 @@ public class VersionResourceResolver extends AbstractResourceResolver {
 		}
 
 		String simplePath = versionStrategy.removeVersion(requestPath, candidateVersion);
+		if (ResourceHandlerUtils.shouldIgnoreInputPath(simplePath)) {
+			return null;
+		}
 		if (logger.isTraceEnabled()) {
 			logger.trace("Extracted version from path, re-resolving without version: \"" + simplePath + "\"");
 		}
