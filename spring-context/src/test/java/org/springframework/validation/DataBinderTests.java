@@ -762,6 +762,28 @@ public class DataBinderTests {
 	}
 
 	@Test
+	public void testDisallowedFieldMatchIndependentOfDefaultLocale() throws Exception {
+		Locale defaultLocale = Locale.getDefault();
+		Locale.setDefault(new Locale("tr"));
+		try {
+			TestBean rod = new TestBean();
+			DataBinder binder = new DataBinder(rod);
+			binder.setDisallowedFields("JEDI");
+			MutablePropertyValues pvs = new MutablePropertyValues();
+			pvs.add("jedi", "true");
+
+			binder.bind(pvs);
+			binder.close();
+
+			assertFalse("did not change jedi", rod.isJedi());
+			assertArrayEquals(new String[] {"jedi"}, binder.getBindingResult().getSuppressedFields());
+		}
+		finally {
+			Locale.setDefault(defaultLocale);
+		}
+	}
+
+	@Test
 	public void testBindingWithAllowedFieldsUsingAsterisks() throws Exception {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod, "person");
