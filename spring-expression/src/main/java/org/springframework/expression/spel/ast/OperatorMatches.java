@@ -16,6 +16,7 @@
 
 package org.springframework.expression.spel.ast;
 
+import java.util.Iterator;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.regex.Matcher;
@@ -40,6 +41,12 @@ import org.springframework.expression.spel.support.BooleanTypedValue;
  * @since 3.0
  */
 public class OperatorMatches extends Operator {
+
+	/**
+	 * Maximum number of compiled regular expressions in the pattern cache: {@value}.
+	 * @since 6.2.19
+	 */
+	public static final int MAX_PATTERN_CACHE_SIZE = 256;
 
 	private static final int PATTERN_ACCESS_THRESHOLD = 1000000;
 
@@ -98,14 +105,17 @@ public class OperatorMatches extends Operator {
 					SpelMessage.INVALID_SECOND_OPERAND_FOR_MATCHES_OPERATOR, right);
 		}
 		String regex = (String) right;
+		if (regex.length() > MAX_REGEX_LENGTH) {
+			throw new SpelEvaluationException(rightOp.getStartPosition(),
+					SpelMessage.MAX_REGEX_LENGTH_EXCEEDED, MAX_REGEX_LENGTH);
+		}
 
 		state.trackOperation();
 		try {
 			Pattern pattern = this.patternCache.get(regex);
 			if (pattern == null) {
-				checkRegexLength(regex);
 				pattern = Pattern.compile(regex);
-				this.patternCache.putIfAbsent(regex, pattern);
+				cachePattern(regex, pattern);
 			}
 			Matcher matcher = pattern.matcher(new MatcherInput(input, new AccessCount()));
 			return BooleanTypedValue.forValue(matcher.matches());
@@ -120,11 +130,16 @@ public class OperatorMatches extends Operator {
 		}
 	}
 
-	private void checkRegexLength(String regex) {
-		if (regex.length() > MAX_REGEX_LENGTH) {
-			throw new SpelEvaluationException(getRightOperand().getStartPosition(),
-					SpelMessage.MAX_REGEX_LENGTH_EXCEEDED, MAX_REGEX_LENGTH);
+	private void cachePattern(String regex, Pattern pattern) {
+		while (this.patternCache.size() >= MAX_PATTERN_CACHE_SIZE) {
+			Iterator<String> it = this.patternCache.keySet().iterator();
+			if (!it.hasNext()) {
+				break;
+			}
+			it.next();
+			it.remove();
 		}
+		this.patternCache.putIfAbsent(regex, pattern);
 	}
 
 
