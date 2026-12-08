@@ -306,6 +306,7 @@ public class EvaluationTests extends AbstractExpressionTests {
 		catch (EvaluationException ee) {
 			SpelEvaluationException see = (SpelEvaluationException) ee;
 			assertEquals(SpelMessage.FLAWED_PATTERN, see.getMessageCode());
+			assertEquals(74, see.getPosition());
 			assertTrue(see.getCause() instanceof IllegalStateException);
 		}
 	}
@@ -321,7 +322,7 @@ public class EvaluationTests extends AbstractExpressionTests {
 
 		pattern += "?";
 		assertEquals(257, pattern.length());
-		evaluateAndCheckError("'abc' matches '" + pattern + "'", Boolean.class, SpelMessage.MAX_REGEX_LENGTH_EXCEEDED);
+		evaluateAndCheckError("'abc' matches '" + pattern + "'", Boolean.class, SpelMessage.MAX_REGEX_LENGTH_EXCEEDED, 14);
 	}
 
 	// mixing operators
