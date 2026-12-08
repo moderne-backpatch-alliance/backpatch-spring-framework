@@ -784,6 +784,21 @@ public class DataBinderTests {
 	}
 
 	@Test
+	public void testDisallowedFieldMatchWithDottedAndDotlessI() throws Exception {
+		DataBinder binder = new DataBinder(new TestBean());
+		binder.setDisallowedFields("jedi");
+		MutablePropertyValues pvs = new MutablePropertyValues();
+		pvs.add("jed\u0130", "true");
+		pvs.add("jed\u0131", "true");
+
+		binder.bind(pvs);
+		binder.close();
+
+		assertEquals(new HashSet<String>(Arrays.asList("jed\u0130", "jed\u0131")),
+				new HashSet<String>(Arrays.asList(binder.getBindingResult().getSuppressedFields())));
+	}
+
+	@Test
 	public void testBindingWithAllowedFieldsUsingAsterisks() throws Exception {
 		TestBean rod = new TestBean();
 		DataBinder binder = new DataBinder(rod, "person");
