@@ -32,6 +32,7 @@ import org.springframework.mock.http.server.reactive.test.MockServerHttpRequest;
 import org.springframework.mock.web.test.server.MockServerWebExchange;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
@@ -127,6 +128,19 @@ public class CachingResourceResolverTests {
 		Resource expected = this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT);
 		String cacheKey = CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + file + "+encoding=gzip";
 
+		assertEquals(expected, this.cache.get(cacheKey).get());
+	}
+
+	@Test
+	public void resolveResourceAcceptEncodingMatchedAsWholeTokenInCacheKey() {
+		String file = "bar.css";
+		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get(file)
+				.header("Accept-Encoding", "notgzip"));
+
+		Resource expected = this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT);
+		String cacheKey = CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + file;
+
+		assertNotNull(this.cache.get(cacheKey));
 		assertEquals(expected, this.cache.get(cacheKey).get());
 	}
 

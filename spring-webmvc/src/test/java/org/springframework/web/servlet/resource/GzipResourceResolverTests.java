@@ -116,6 +116,24 @@ public class GzipResourceResolverTests {
 	}
 
 	@Test
+	public void acceptedCodingMatchedAsWholeToken() {
+		String file = "js/foo.js";
+		Resource resource = new ClassPathResource("test/" + file, getClass());
+
+		MockHttpServletRequest request = new MockHttpServletRequest();
+		request.addHeader("Accept-Encoding", "notgzip");
+		Resource resolved = this.resolver.resolveResource(request, file, this.locations);
+
+		assertEquals(resource.getDescription(), resolved.getDescription());
+		assertFalse(resolved instanceof HttpResource);
+
+		resolved = this.resolver.resolveResource(new MockHttpServletRequest(), file, this.locations);
+
+		assertEquals(resource.getDescription(), resolved.getDescription());
+		assertFalse(resolved instanceof HttpResource);
+	}
+
+	@Test
 	public void resolveFingerprintedGzippedFile() throws IOException {
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		request.addHeader("Accept-Encoding", "gzip");
