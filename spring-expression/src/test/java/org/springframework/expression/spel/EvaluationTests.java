@@ -25,6 +25,7 @@ import java.util.Map;
 
 import org.junit.Test;
 
+import org.springframework.core.SpringProperties;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.expression.AccessException;
 import org.springframework.expression.BeanResolver;
@@ -44,6 +45,7 @@ import org.springframework.expression.spel.testresources.TestPerson;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.*;
+import static org.springframework.expression.spel.SpelParserConfiguration.SPRING_EXPRESSION_MAX_OPERATIONS_PROPERTY_NAME;
 
 /**
  * Tests the evaluation of real expressions in a real context.
@@ -69,6 +71,90 @@ public class EvaluationTests extends AbstractExpressionTests {
 		expression = String.format("'X' + '%s'", repeat(" ", 9_993));
 		assertEquals(10_001, expression.length());
 		evaluateAndCheckError(expression, String.class, SpelMessage.MAX_EXPRESSION_LENGTH_EXCEEDED);
+	}
+
+	@Test
+	public void maxOperationsIsConfigurableViaSpelParserConfiguration() {
+		int maxOperations = 10;
+
+		ExpressionParser parser = new SpelExpressionParser();
+
+		// The following expression contains 10 tracked operations:
+		String expression = "('foo' + 'bar').length() >= 6 && {1, 1 + 1, 3}.contains(3)";
+		Expression expr1 = parser.parseExpression(expression);
+		assertTrue(expr1.getValue(Boolean.class));
+
+		SpelParserConfiguration configuration =
+				new SpelParserConfiguration(SpelCompilerMode.OFF, null, false, false, 0, maxOperations);
+		parser = new SpelExpressionParser(configuration);
+		Expression expr2 = parser.parseExpression(expression);
+		assertMaxOperationsExceeded(expr2, maxOperations);
+	}
+
+	@Test
+	public void maxOperationsIsConfigurableViaSpringProperty() {
+		int maxOperations = 10;
+
+		ExpressionParser parser = new SpelExpressionParser();
+
+		// The following expression contains 10 tracked operations:
+		String expression = "('foo' + 'bar').length() >= 6 && {1, 1 + 1, 3}.contains(3)";
+		Expression expr1 = parser.parseExpression(expression);
+		assertTrue(expr1.getValue(Boolean.class));
+
+		try {
+			SpringProperties.setProperty(SPRING_EXPRESSION_MAX_OPERATIONS_PROPERTY_NAME, "" + maxOperations);
+
+			parser = new SpelExpressionParser();
+			Expression expr2 = parser.parseExpression(expression);
+			assertMaxOperationsExceeded(expr2, maxOperations);
+		}
+		finally {
+			SpringProperties.setProperty(SPRING_EXPRESSION_MAX_OPERATIONS_PROPERTY_NAME, null);
+		}
+	}
+
+	@Test
+	public void maxOperationsConfiguredViaSpelParserConfigurationOverridesSpringProperty() {
+		int maxOperations = 10;
+
+		ExpressionParser parser = new SpelExpressionParser();
+
+		// The following expression contains 10 tracked operations:
+		String expression = "('foo' + 'bar').length() >= 6 && {1, 1 + 1, 3}.contains(3)";
+		Expression expr1 = parser.parseExpression(expression);
+		assertTrue(expr1.getValue(Boolean.class));
+
+		try {
+			SpringProperties.setProperty(SPRING_EXPRESSION_MAX_OPERATIONS_PROPERTY_NAME, "" + maxOperations / 2);
+
+			// maxOperations + 1 should override maxOperations / 2
+			SpelParserConfiguration configuration =
+					new SpelParserConfiguration(SpelCompilerMode.OFF, null, false, false, 0, maxOperations + 1);
+			parser = new SpelExpressionParser(configuration);
+			expr1 = parser.parseExpression(expression);
+			assertTrue(expr1.getValue(Boolean.class));
+
+			configuration = new SpelParserConfiguration(SpelCompilerMode.OFF, null, false, false, 0, maxOperations);
+			parser = new SpelExpressionParser(configuration);
+			Expression expr2 = parser.parseExpression(expression);
+			// Should fail due to maxOperations, not maxOperations / 2
+			assertMaxOperationsExceeded(expr2, maxOperations);
+		}
+		finally {
+			SpringProperties.setProperty(SPRING_EXPRESSION_MAX_OPERATIONS_PROPERTY_NAME, null);
+		}
+	}
+
+	private static void assertMaxOperationsExceeded(Expression expression, int maxOperations) {
+		try {
+			expression.getValue(Boolean.class);
+			fail("Expected SpelEvaluationException");
+		}
+		catch (SpelEvaluationException ex) {
+			assertEquals(SpelMessage.MAX_OPERATIONS_EXCEEDED, ex.getMessageCode());
+			assertArrayEquals(new Object[] {maxOperations}, ex.getInserts());
+		}
 	}
 
 	@Test
