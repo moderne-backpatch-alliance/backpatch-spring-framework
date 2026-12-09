@@ -18,6 +18,7 @@ package org.springframework.web.reactive.resource;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.Before;
@@ -33,6 +34,7 @@ import org.springframework.mock.web.test.server.MockServerWebExchange;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
@@ -40,6 +42,7 @@ import static org.junit.Assert.assertSame;
  * Unit tests for {@link CachingResourceResolver}.
  *
  * @author Rossen Stoyanchev
+ * @author Brian Clozel
  */
 public class CachingResourceResolverTests {
 
@@ -47,6 +50,8 @@ public class CachingResourceResolverTests {
 
 			
 	private Cache cache;
+
+	private CachingResourceResolver cachingResolver;
 
 	private ResourceResolverChain chain;
 
@@ -59,7 +64,8 @@ public class CachingResourceResolverTests {
 		this.cache = new ConcurrentMapCache("resourceCache");
 
 		List<ResourceResolver> resolvers = new ArrayList<>();
-		resolvers.add(new CachingResourceResolver(this.cache));
+		this.cachingResolver = new CachingResourceResolver(this.cache);
+		resolvers.add(this.cachingResolver);
 		resolvers.add(new PathResourceResolver());
 		this.chain = new DefaultResourceResolverChain(resolvers);
 
@@ -82,7 +88,7 @@ public class CachingResourceResolverTests {
 	public void resolveResourceInternalFromCache() {
 
 		Resource expected = Mockito.mock(Resource.class);
-		this.cache.put(CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + "bar.css", expected);
+		this.cache.put(this.cachingResolver.computeKey(null, "bar.css", this.locations), expected);
 
 		String file = "bar.css";
 		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get(""));
@@ -126,7 +132,7 @@ public class CachingResourceResolverTests {
 				.header("Accept-Encoding", "gzip"));
 
 		Resource expected = this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT);
-		String cacheKey = CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + file + "+encoding=gzip";
+		String cacheKey = this.cachingResolver.computeKey(exchange, file, this.locations);
 
 		assertEquals(expected, this.cache.get(cacheKey).get());
 	}
@@ -138,7 +144,7 @@ public class CachingResourceResolverTests {
 				.header("Accept-Encoding", "notgzip"));
 
 		Resource expected = this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT);
-		String cacheKey = CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + file;
+		String cacheKey = this.cachingResolver.computeKey(null, file, this.locations);
 
 		assertNotNull(this.cache.get(cacheKey));
 		assertEquals(expected, this.cache.get(cacheKey).get());
@@ -150,7 +156,7 @@ public class CachingResourceResolverTests {
 		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get(file));
 
 		Resource expected = this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT);
-		String cacheKey = CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + file;
+		String cacheKey = this.cachingResolver.computeKey(exchange, file, this.locations);
 
 		assertEquals(expected, this.cache.get(cacheKey).get());
 	}
@@ -159,15 +165,29 @@ public class CachingResourceResolverTests {
 	public void resolveResourceMatchingEncoding() {
 		Resource resource = Mockito.mock(Resource.class);
 		Resource gzResource = Mockito.mock(Resource.class);
-		this.cache.put(CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + "bar.css", resource);
-		this.cache.put(CachingResourceResolver.RESOLVED_RESOURCE_CACHE_KEY_PREFIX + "bar.css+encoding=gzip", gzResource);
 
-		String file = "bar.css";
-		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get(file));
-		assertSame(resource, this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT));
+		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("bar.css"));
+		this.cache.put(this.cachingResolver.computeKey(exchange, "bar.css", this.locations), resource);
 
-		exchange = MockServerWebExchange.from(MockServerHttpRequest.get(file).header("Accept-Encoding", "gzip"));
-		assertSame(gzResource, this.chain.resolveResource(exchange, file, this.locations).block(TIMEOUT));
+		MockServerWebExchange gzipExchange = MockServerWebExchange.from(MockServerHttpRequest.get("bar.css")
+				.header("Accept-Encoding", "gzip"));
+		this.cache.put(this.cachingResolver.computeKey(gzipExchange, "bar.css", this.locations), gzResource);
+
+		assertSame(resource, this.chain.resolveResource(exchange, "bar.css", this.locations).block(TIMEOUT));
+		assertSame(gzResource, this.chain.resolveResource(gzipExchange, "bar.css", this.locations).block(TIMEOUT));
+	}
+
+	@Test
+	public void shareCacheBetweenResourceLocations() {
+		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("bar.css"));
+
+		List<Resource> firstLocations = Collections.singletonList(new ClassPathResource("testalternatepath/", getClass()));
+		Resource firstResource = this.chain.resolveResource(exchange, "bar.css", firstLocations).block(TIMEOUT);
+
+		List<Resource> secondLocations = Collections.singletonList(new ClassPathResource("test/", getClass()));
+		Resource secondResource = this.chain.resolveResource(exchange, "bar.css", secondLocations).block(TIMEOUT);
+
+		assertNotSame(firstResource, secondResource);
 	}
 
 }
