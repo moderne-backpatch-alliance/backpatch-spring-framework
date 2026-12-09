@@ -18,7 +18,9 @@ package org.springframework.web.server.session;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 
 import org.junit.Test;
@@ -28,6 +30,7 @@ import org.springframework.web.server.WebSession;
 
 import static junit.framework.TestCase.assertSame;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -41,6 +44,41 @@ public class InMemoryWebSessionStoreTests {
 
 	private InMemoryWebSessionStore store = new InMemoryWebSessionStore();
 
+
+	@Test
+	public void saveDoesNotRestoreIdFromConcurrentChangeSessionId() {
+		WebSession session = this.store.createWebSession().block();
+		assertNotNull(session);
+		session.start();
+		String oldId = session.getId();
+
+		// Runs changeSessionId right after save has read the session id
+		new DirectFieldAccessor(this.store).setPropertyValue("sessions", new ConcurrentHashMap<String, Object>() {
+			private boolean changed;
+			@Override
+			public Object get(Object key) {
+				Object value = super.get(key);
+				changeOnce();
+				return value;
+			}
+			@Override
+			public Object put(String key, Object value) {
+				changeOnce();
+				return super.put(key, value);
+			}
+			private void changeOnce() {
+				if (!this.changed) {
+					this.changed = true;
+					session.changeSessionId().block();
+				}
+			}
+		});
+
+		session.save().block();
+
+		assertNotEquals(oldId, session.getId());
+		assertEquals(Collections.singleton(session.getId()), this.store.getSessions().keySet());
+	}
 
 	@Test
 	public void startsSessionExplicitly() {
