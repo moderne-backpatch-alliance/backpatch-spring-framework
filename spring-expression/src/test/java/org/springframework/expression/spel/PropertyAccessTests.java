@@ -16,6 +16,7 @@
 
 package org.springframework.expression.spel;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -35,6 +36,7 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.SimpleEvaluationContext;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.expression.spel.testresources.Person;
+import org.springframework.util.ClassUtils;
 
 import static org.junit.Assert.*;
 
@@ -205,6 +207,24 @@ public class PropertyAccessTests extends AbstractExpressionTests {
 		assertEquals("p1", expr.getValue(context, target));
 		target.setName("p2");
 		assertEquals("p2", expr.getValue(context, target));
+
+		try {
+			parser.parseExpression("nonexistent").getValue(context, target);
+			fail("Should have thrown SpelEvaluationException");
+		}
+		catch (SpelEvaluationException ex) {
+			assertEquals(SpelMessage.PROPERTY_OR_FIELD_NOT_READABLE, ex.getMessageCode());
+		}
+
+		Method getInvalid = ClassUtils.getMethod(Person.class, "getInvalid");
+		assertEquals(void.class, getInvalid.getReturnType());
+		try {
+			parser.parseExpression("invalid").getValue(context, target);
+			fail("Should have thrown SpelEvaluationException");
+		}
+		catch (SpelEvaluationException ex) {
+			assertEquals(SpelMessage.PROPERTY_OR_FIELD_NOT_READABLE, ex.getMessageCode());
+		}
 
 		try {
 			parser.parseExpression("name='p3'").getValue(context, target);
