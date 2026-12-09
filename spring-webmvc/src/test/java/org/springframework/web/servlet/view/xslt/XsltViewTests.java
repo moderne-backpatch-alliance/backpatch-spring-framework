@@ -19,6 +19,8 @@ package org.springframework.web.servlet.view.xslt;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,13 +34,20 @@ import org.dom4j.Document;
 import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
 
+import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
+import org.springframework.context.ApplicationContextException;
 import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResourceLoader;
 import org.springframework.core.io.Resource;
 import org.springframework.mock.web.test.MockHttpServletRequest;
 import org.springframework.mock.web.test.MockHttpServletResponse;
+import org.springframework.mock.web.test.MockServletContext;
+import org.springframework.web.context.support.GenericWebApplicationContext;
 
 import org.xml.sax.SAXException;
 
@@ -58,6 +67,24 @@ public class XsltViewTests {
 
 	private final MockHttpServletResponse response = new MockHttpServletResponse();
 
+	@Rule
+	public final TemporaryFolder tempFolder = new TemporaryFolder();
+
+	private Path webRoot;
+
+
+	@Before
+	public void copyStylesheetsIntoWebRoot() throws IOException {
+		this.webRoot = this.tempFolder.getRoot().toPath();
+		// Literal %2e%2e directories, so an encoded location names an existing stylesheet whether or not it is decoded.
+		String[] dirs = {"xsl", "WEB-INF/xsl", "META-INF/xsl", "xsl/%2e%2e/WEB-INF/xsl", "xsl/%252e%252e/WEB-INF/xsl"};
+		for (String dir : dirs) {
+			Path target = Files.createDirectories(this.webRoot.resolve(dir));
+			for (String stylesheet : new String[] {"products.xsl", "productsImport.xsl"}) {
+				Files.copy(new ClassPathResource(stylesheet, getClass()).getInputStream(), target.resolve(stylesheet));
+			}
+		}
+	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void withNoSource() throws Exception {
@@ -152,6 +179,46 @@ public class XsltViewTests {
 
 	}
 
+	@Test
+	public void stylesheetAtRefusedLocationIsRejected() {
+		String[] urls = {
+				"/WEB-INF/xsl/products.xsl",
+				"WEB-INF/xsl/products.xsl",
+				"/META-INF/xsl/products.xsl",
+				"/xsl/../WEB-INF/xsl/products.xsl",
+				"/xsl/%2e%2e/WEB-INF/xsl/products.xsl",
+				"/xsl/%252e%252e/WEB-INF/xsl/products.xsl",
+				"\\xsl\\..\\WEB-INF\\xsl\\products.xsl",
+				"classpath:/org/springframework/web/servlet/view/xslt/products.xsl"
+		};
+		for (String url : urls) {
+			assertStylesheetRejected(url);
+		}
+	}
+
+	@Test
+	public void stylesheetFromFileUrlIsRejected() {
+		assertStylesheetRejected(this.webRoot.resolve("xsl/products.xsl").toUri().toString());
+	}
+
+	@Test
+	public void stylesheetBesideWebInfIsLoaded() throws Exception {
+		XsltView view = getWebXsltView("/xsl/products.xsl");
+		view.render(singletonMap("someKey", getProductDataResource()), this.request, this.response);
+		assertHtmlOutput(this.response.getContentAsString());
+	}
+
+	private void assertStylesheetRejected(String url) {
+		try {
+			getWebXsltView(url);
+			fail("Expected ApplicationContextException for [" + url + "]");
+		}
+		catch (ApplicationContextException ex) {
+			assertTrue("Unexpected message for [" + url + "]: " + ex.getMessage(),
+					ex.getMessage().contains("Invalid XSLT stylesheet location"));
+		}
+	}
+
 	private org.w3c.dom.Document getDomDocument() throws ParserConfigurationException, SAXException, IOException {
 		DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 		DocumentBuilder builder = dbf.newDocumentBuilder();
@@ -196,6 +263,15 @@ public class XsltViewTests {
 		view.setUrl(templatePath);
 		view.setApplicationContext(new StaticApplicationContext());
 		view.initApplicationContext();
+		return view;
+	}
+
+	private XsltView getWebXsltView(String templatePath) {
+		XsltView view = new XsltView();
+		view.setUrl(templatePath);
+		MockServletContext servletContext = new MockServletContext(
+				"file:" + this.webRoot.toAbsolutePath(), new FileSystemResourceLoader());
+		view.setApplicationContext(new GenericWebApplicationContext(servletContext));
 		return view;
 	}
 
