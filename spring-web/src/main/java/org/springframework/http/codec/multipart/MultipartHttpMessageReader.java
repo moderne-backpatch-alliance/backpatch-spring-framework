@@ -21,8 +21,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
+import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -85,8 +87,25 @@ public class MultipartHttpMessageReader implements HttpMessageReader<MultiValueM
 	public Mono<MultiValueMap<String, Part>> readMono(ResolvableType elementType,
 			ReactiveHttpInputMessage inputMessage, Map<String, Object> hints) {
 
-		return this.partReader.read(elementType, inputMessage, hints)
-				.collectMultimap(Part::name).map(this::toMultiValueMap);
+		return Mono.defer(() -> {
+			List<Part> collected = new CopyOnWriteArrayList<>();
+			return this.partReader.read(elementType, inputMessage, hints)
+					.doOnNext(collected::add)
+					.collectMultimap(Part::name)
+					.doOnNext(map -> collected.clear())
+					.doOnCancel(() -> deleteParts(collected))
+					.doOnError(ex -> deleteParts(collected))
+					.map(this::toMultiValueMap);
+		});
+	}
+
+	private static void deleteParts(List<Part> parts) {
+		for (Part part : parts) {
+			if (part instanceof Disposable) {
+				((Disposable) part).dispose();
+			}
+		}
+		parts.clear();
 	}
 
 	private LinkedMultiValueMap<String, Part> toMultiValueMap(Map<String, Collection<Part>> map) {

@@ -40,6 +40,7 @@ import org.synchronoss.cloud.nio.multipart.NioMultipartParser;
 import org.synchronoss.cloud.nio.multipart.NioMultipartParserListener;
 import org.synchronoss.cloud.nio.multipart.PartBodyStreamStorageFactory;
 import org.synchronoss.cloud.nio.stream.storage.StreamStorage;
+import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.FluxSink;
 import reactor.core.publisher.Mono;
@@ -271,7 +272,7 @@ public class SynchronossPartHttpMessageReader implements HttpMessageReader<Part>
 	}
 
 
-	private static class SynchronossPart extends AbstractSynchronossPart {
+	private static class SynchronossPart extends AbstractSynchronossPart implements Disposable {
 
 		private final StreamStorage storage;
 
@@ -288,6 +289,11 @@ public class SynchronossPartHttpMessageReader implements HttpMessageReader<Part>
 
 		protected StreamStorage getStorage() {
 			return this.storage;
+		}
+
+		@Override
+		public void dispose() {
+			this.storage.dispose();
 		}
 	}
 
