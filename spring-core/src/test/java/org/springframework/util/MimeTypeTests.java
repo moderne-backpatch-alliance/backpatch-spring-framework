@@ -88,13 +88,22 @@ public class MimeTypeTests {
 	}
 
 	@Test
-	public void parseQuotedSeparator() {
+	public void parseQuotedParameterValue() {
 		String s = "application/xop+xml;charset=utf-8;type=\"application/soap+xml;action=\\\"https://x.y.z\\\"\"";
 		MimeType mimeType = MimeType.valueOf(s);
 		assertEquals("Invalid type", "application", mimeType.getType());
 		assertEquals("Invalid subtype", "xop+xml", mimeType.getSubtype());
 		assertEquals("Invalid charset", StandardCharsets.UTF_8, mimeType.getCharset());
 		assertEquals("\"application/soap+xml;action=\\\"https://x.y.z\\\"\"", mimeType.getParameter("type"));
+	}
+
+	@Test
+	public void parseParameterWithQuotedPair() {
+		String s = "text/plain;twelve=\"1\\\"2\"";
+		MimeType mimeType = MimeType.valueOf(s);
+		assertEquals("Invalid type", "text", mimeType.getType());
+		assertEquals("Invalid subtype", "plain", mimeType.getSubtype());
+		assertEquals("\"1\\\"2\"", mimeType.getParameter("twelve"));
 	}
 
 	@Test
