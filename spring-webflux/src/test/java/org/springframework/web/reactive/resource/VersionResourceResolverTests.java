@@ -102,6 +102,25 @@ public class VersionResourceResolverTests {
 	}
 
 	@Test
+	public void resolveResourceRefusesInvalidPathAfterVersionRemoved() throws Exception {
+		VersionStrategy strategy = new ContentVersionStrategy();
+		String versionFile = ".-version./bar";
+		String file = "../bar";
+		assertEquals("version", strategy.extractVersion(versionFile));
+		assertEquals(file, strategy.removeVersion(versionFile, "version"));
+		given(this.chain.resolveResource(null, versionFile, this.locations)).willReturn(Mono.empty());
+		given(this.chain.resolveResource(null, file, this.locations)).willReturn(Mono.empty());
+
+		this.resolver.setStrategyMap(Collections.singletonMap("/**", strategy));
+		Resource actual = this.resolver
+				.resolveResourceInternal(null, versionFile, this.locations, this.chain)
+				.block(Duration.ofMillis(5000));
+
+		assertNull(actual);
+		verify(this.chain, never()).resolveResource(null, file, this.locations);
+	}
+
+	@Test
 	public void resolveResourceNoVersionInPath() throws Exception {
 		String file = "bar.css";
 		given(this.chain.resolveResource(null, file, this.locations)).willReturn(Mono.empty());
