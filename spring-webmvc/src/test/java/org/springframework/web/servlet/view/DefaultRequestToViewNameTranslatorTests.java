@@ -19,13 +19,16 @@ package org.springframework.web.servlet.view;
 import org.junit.Before;
 import org.junit.Test;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.test.MockHttpServletRequest;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.Assert.*;
 
 /**
  * @author Rick Evans
  * @author Juergen Hoeller
+ * @author Sebastien Deleuze
  */
 public class DefaultRequestToViewNameTranslatorTests {
 
@@ -130,6 +133,28 @@ public class DefaultRequestToViewNameTranslatorTests {
 		}
 	}
 
+	@Test
+	public void getViewNameWithRedirectPrefixFails() {
+		request.setRequestURI(CONTEXT_PATH + "/" + UrlBasedViewResolver.REDIRECT_URL_PREFIX + VIEW_NAME);
+		assertBadRequest();
+	}
+
+	@Test
+	public void getViewNameWithForwardPrefixFails() {
+		request.setRequestURI(CONTEXT_PATH + "/" + UrlBasedViewResolver.FORWARD_URL_PREFIX + VIEW_NAME);
+		assertBadRequest();
+	}
+
+
+	private void assertBadRequest() {
+		try {
+			this.translator.getViewName(this.request);
+			fail("Expected ResponseStatusException");
+		}
+		catch (ResponseStatusException ex) {
+			assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+		}
+	}
 
 	private void assertViewName(String expectedViewName) {
 		String actualViewName = this.translator.getViewName(this.request);
