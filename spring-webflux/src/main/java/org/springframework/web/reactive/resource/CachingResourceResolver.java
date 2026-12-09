@@ -16,6 +16,7 @@
 
 package org.springframework.web.reactive.resource;
 
+import java.util.Collections;
 import java.util.List;
 
 import reactor.core.publisher.Mono;
@@ -71,7 +72,7 @@ public class CachingResourceResolver extends AbstractResourceResolver {
 	protected Mono<Resource> resolveResourceInternal(@Nullable ServerWebExchange exchange,
 			String requestPath, List<? extends Resource> locations, ResourceResolverChain chain) {
 
-		String key = computeKey(exchange, requestPath);
+		String key = computeKey(exchange, requestPath, locations);
 		Resource cachedResource = this.cache.get(key, Resource.class);
 
 		if (cachedResource != null) {
@@ -90,8 +91,23 @@ public class CachingResourceResolver extends AbstractResourceResolver {
 				});
 	}
 
+	/**
+	 * Compute the caching key for the given exchange and resource request path.
+	 * @deprecated as of 5.0.21 in favor of {@link #computeKey(ServerWebExchange, String, List)}.
+	 */
+	@Deprecated
 	protected String computeKey(@Nullable ServerWebExchange exchange, String requestPath) {
+		return computeKey(exchange, requestPath, Collections.emptyList());
+	}
+
+	/**
+	 * Compute the caching key for the given exchange and resource request path in the configured locations.
+	 */
+	protected String computeKey(@Nullable ServerWebExchange exchange, String requestPath, List<? extends Resource> locations) {
 		StringBuilder key = new StringBuilder(RESOLVED_RESOURCE_CACHE_KEY_PREFIX);
+		if (!locations.isEmpty()) {
+			key.append(Integer.toHexString(locations.hashCode())).append(":");
+		}
 		key.append(requestPath);
 		if (exchange != null) {
 			if (GzipResourceResolver.parseAcceptEncoding(exchange).contains("gzip")) {
