@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 5.0.20.RELEASE-backpatch-00031
+release: 5.0.20.RELEASE-backpatch-00032
 baseline: v5.0.20.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -256,12 +256,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-expression
-    note: New in this release; ported onto 5.0.20.RELEASE; fixed at 5.0.20.RELEASE-backpatch-00031 (backpatch-spring-framework@1f76f22..f64cfda).
+    note: Carried from 5.0.20.RELEASE-backpatch-00031; ported onto 5.0.20.RELEASE; fixed at 5.0.20.RELEASE-backpatch-00031 (backpatch-spring-framework@1f76f22..f64cfda).
+  - cve: CVE-2026-41852
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/3d47da9746d54775a282717b539924f9e6e39096
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41852
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/4cd1bcf
+    basis: backport
+    artifacts:
+      - org.springframework:spring-expression
+    note: New in this release; ported onto 5.0.20.RELEASE; fixed at 5.0.20.RELEASE-backpatch-00032 (backpatch-spring-framework@4cd1bcf).
 tests:
-  commit: f64cfda9c234270df94188097827e4409b4670c9
+  commit: 4cd1bcffde6ea0f95abc8609a9706ffa0db023a3
   command: ./gradlew --no-daemon -I spring-4.3-init.gradle -I spring-4.2-web-tx.gradle --continue :spring-web:test :spring-expression:test :spring-beans:test :spring-context:test :spring-messaging:test :spring-webflux:test :spring-core:test :spring-websocket:test :spring-webmvc:test (Gradle 4.4.1 wrapper of the repository; the report decides) -Pbackpatch.skipTests=org.springframework.scheduling.concurrent.ConcurrentTaskExecutorTests#submitListenableRunnableWithGetAfterShutdown,org.springframework.scheduling.concurrent.DecoratedThreadPoolTaskExecutorTests#submitListenableRunnableWithGetAfterShutdown,org.springframework.scheduling.concurrent.ThreadPoolTaskExecutorTests#submitListenableRunnableWithGetAfterShutdown,org.springframework.scheduling.concurrent.ThreadPoolTaskSchedulerTests#submitListenableRunnableWithGetAfterShutdown,org.springframework.web.reactive.result.method.annotation.RequestMappingViewResolutionIntegrationTests,org.springframework.web.reactive.result.method.annotation.MultipartIntegrationTests
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-expression-5.0.20.RELEASE-backpatch-00031-tests.zip
-  report_sha256: 49289e610a977b8ea5ebfd531b0d60997f07b4d98cd25c11161efe091e74a46e
+  report: spring-expression-5.0.20.RELEASE-backpatch-00032-tests.zip
+  report_sha256: 1d84952b3d35d3c67eb1d07b7c3023556ff62a8f217edb91b975dfd02ae89efe
   result: pass
   note: "14376 tests at the patch commit, 148 of them skipped by the suite, 0 failed, 0 errors. Left out of the run as accepted exceptions: org.springframework.scheduling.concurrent.ConcurrentTaskExecutorTests#submitListenableRunnableWithGetAfterShutdown (hangs in FutureTask.get() with no timeout after the executor's shutdown (jstack 2026-12-07 17:30, 00006 suite stopped after 90 min); upstream's own test (3c1adf7, in v5.0.20.RELEASE), its method untouched by our commits (test-only f6f2140332 changes other methods of the file) and outside every fix's scope; passed at 00004 and 00005, so a flaky upstream test, left out as baseline-flaky as tomcat-8.5 leaves out TestLargeUpload; the class's other test methods still run); org.springframework.scheduling.concurrent.DecoratedThreadPoolTaskExecutorTests#submitListenableRunnableWithGetAfterShutdown (hangs in FutureTask.get() with no timeout after the executor's shutdown (jstack 2026-12-07 17:30, 00006 suite stopped after 90 min); upstream's own test (3c1adf7, in v5.0.20.RELEASE), its method untouched by our commits (test-only f6f2140332 changes other methods of the file) and outside every fix's scope; passed at 00004 and 00005, so a flaky upstream test, left out as baseline-flaky as tomcat-8.5 leaves out TestLargeUpload; the class's other test methods still run); org.springframework.scheduling.concurrent.ThreadPoolTaskExecutorTests#submitListenableRunnableWithGetAfterShutdown (hangs in FutureTask.get() with no timeout after the executor's shutdown (jstack 2026-12-07 17:30, 00006 suite stopped after 90 min); upstream's own test (3c1adf7, in v5.0.20.RELEASE), its method untouched by our commits (test-only f6f2140332 changes other methods of the file) and outside every fix's scope; passed at 00004 and 00005, so a flaky upstream test, left out as baseline-flaky as tomcat-8.5 leaves out TestLargeUpload; the class's other test methods still run); org.springframework.scheduling.concurrent.ThreadPoolTaskSchedulerTests#submitListenableRunnableWithGetAfterShutdown (hangs in FutureTask.get() with no timeout after the executor's shutdown (jstack 2026-12-07 17:30, 00006 suite stopped after 90 min); upstream's own test (3c1adf7, in v5.0.20.RELEASE), its method untouched by our commits (test-only f6f2140332 changes other methods of the file) and outside every fix's scope; passed at 00004 and 00005, so a flaky upstream test, left out as baseline-flaky as tomcat-8.5 leaves out TestLargeUpload; the class's other test methods still run); org.springframework.web.reactive.result.method.annotation.RequestMappingViewResolutionIntegrationTests (red in full suite runs only: redirect at 00015 (2026-12-09 02:18, Jetty/Reactor) and html at 00016 (04:48, ReactorHttpServer, ResourceAccessException from java.net.SocketException at line 67), never on the same assertion; evidence-00012-exclusion/ in this unit: 3 runs of the class alone on the 00016 tree (704b8ad1fc) at 04:54-04:56, 1-min load 5.0-6.0, all green, reports kept; 00012's fix (CVE-2024-38808, 8777732) is SpEL only (ConstructorReference); left out by the orchestrator 2026-12-09 for Peter's review as a skipped test); org.springframework.web.reactive.result.method.annotation.MultipartIntegrationTests (requestBodyMap hung on Undertow at 00016 (2026-12-09, 69 min at 100% CPU in StepVerifier.verifyComplete() with no timeout, MultipartIntegrationTests.java:104; jstacks suite-00016-jstack-99286.txt and -99286-b.txt in this unit); CVE-2026-22740's multipart fix is 00018, not in that tree; evidence-00012-exclusion/ in this unit: 3 runs of the class alone on the 00016 tree (704b8ad1fc) at 04:54-04:56, 1-min load 5.0-6.0, all green, reports kept; 00012's fix (CVE-2024-38808, 8777732) is SpEL only (ConstructorReference); left out by the orchestrator 2026-12-09 for Peter's review as a skipped test)."
