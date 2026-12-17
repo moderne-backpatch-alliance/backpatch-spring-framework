@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 4.2.9.RELEASE-backpatch-00001
+release: 4.2.9.RELEASE-backpatch-00002
 baseline: v4.2.9.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2018-1270
@@ -11,12 +11,11 @@ fixes:
     artifacts:
       - org.springframework:spring-expression
       - org.springframework:spring-messaging
-    note: New in this release; ported onto 4.2.9.RELEASE; fixed at 4.2.9.RELEASE-backpatch-00001 (backpatch-spring-framework@091f16e..87e6a96).
+    note: Carried from 4.2.9.RELEASE-backpatch-00001; ported onto 4.2.9.RELEASE; fixed at 4.2.9.RELEASE-backpatch-00001 (backpatch-spring-framework@091f16e..87e6a96).
 tests:
-  commit: 87e6a960b261d3dfaf5e4298671207bdbc566376
-  command: ./gradlew --no-daemon -I spring-4.2-init.gradle --continue :spring-expression:test :spring-messaging:test (Gradle 2.5; the report decides)
-  runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-expression-4.2.9.RELEASE-backpatch-00001-tests.zip
-  report_sha256: 793a7d7d4a6ec422b6e99a4ad7dcc6d85a5b2b5b21beb3ecfadb090ce88cead1
+  commit: f5c5cf25ee3c67b00d93a10742a33690a7812d25
+  command: none in this repository
+  runtime: none, no build or test ran for this release
+  report: carried, see the evidence of the release named in the note
   result: pass
-  note: 1180 tests at the patch commit, 15 of them skipped by the suite, 0 failed, 0 errors.
+  note: "this release is a tooling update, it carries no new fix, nothing ran here; its test provenance is tooling-2026-12-17-spring-framework-4.2: a tooling update of moderne-backpatch-alliance/backpatch-spring-framework at v4.2.9.RELEASE-backpatch-00001, whose .backpatch/patch-evidence.yaml says what ran"
