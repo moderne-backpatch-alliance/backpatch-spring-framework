@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.1.21.1-backpatch-00026
+release: 6.1.21.1-backpatch-00027
 baseline: v6.1.21+backpatch.baseline
 fixes:
   - cve: CVE-2025-41242
@@ -37,7 +37,7 @@ fixes:
     artifacts:
       - org.springframework:spring-webmvc
       - org.springframework:spring-webflux
-    note: "Carried from 6.1.21.1-backpatch-00004; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00004 (backpatch-spring-framework@d38b65e..338e28f). This release resolves the templates and scripts of a `ScriptTemplateView`, in Spring MVC and in WebFlux, only under its configured resource loader paths (`resourceLoaderPath`, by default `classpath:`), as upstream did in 6.2.17: before, it also resolved each location on its own against the application context. If your `ScriptTemplateConfigurer` or `ScriptTemplateView` names a template URL or a script by a location outside those paths, such as a `/WEB-INF/` path, a `file:` URL or a location with its own `classpath:` prefix, that template or script is no longer found and rendering fails. The option is to add the directory that holds them to `resourceLoaderPath` and name the templates and scripts relative to it."
+    note: Carried from 6.1.21.1-backpatch-00004; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00004 (backpatch-spring-framework@d38b65e..338e28f). Affects you if a `ScriptTemplateView` loads a template or script from outside `resourceLoaderPath`, or by a name that is a URL, contains `WEB-INF` or `META-INF`, or points to a parent directory. A `ScriptTemplateView`, in Spring MVC and in WebFlux, now finds templates and scripts only under `resourceLoaderPath`, by default `classpath:`, and refuses a name that is a URL, contains `WEB-INF` or `META-INF`, or points to a parent directory (CVE-2026-22737). One named by a location of its own, such as a template under `/WEB-INF/templates/`, a file in the web application root or a WebJar script under `/META-INF/resources/webjars/`, is no longer found and rendering fails. Add the directory that holds it to `resourceLoaderPath`, for example `classpath:,/WEB-INF/templates/`, and name the template or script relative to that directory.
   - cve: CVE-2026-22740
     upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/b338fdd99dd87974870f90ababb39fcb8727e1b4
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-22740
@@ -219,12 +219,11 @@ fixes:
     artifacts:
       - org.springframework:spring-web
       - org.springframework:spring-webmvc
-    note: New in this release; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00026 (backpatch-spring-framework@1a81c74).
+    note: Carried from 6.1.21.1-backpatch-00026; ported onto 6.1.21; fixed at 6.1.21.1-backpatch-00026 (backpatch-spring-framework@1a81c74).
 tests:
-  commit: 1a81c74f3555da69e649a582d0518e36fcac707e
-  command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-beans:test :spring-expression:test :spring-web:test :spring-webmvc:test :spring-webflux:test --continue (the tag's Gradle 8.14.2 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
-  runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-web-6.1.21.1-backpatch-00026-tests.zip
-  report_sha256: 7611f3e7b881ec016d9ff00bcc5ec7931513f12678f359a68460992deed189da
+  commit: 70713eaa3fff0f9a89df57458dd0180d37bcf9fc
+  command: none in this repository
+  runtime: none, no build or test ran for this release
+  report: carried, see the evidence of the release named in the note
   result: pass
-  note: 16092 tests at the patch commit, 77 of them skipped by the suite, 0 failed, 0 errors.
+  note: "this release is a tooling update, it carries no new fix, nothing ran here; its test provenance is tooling-2026-12-22-spring-framework-6.1: a tooling update of moderne-backpatch-alliance/backpatch-spring-framework at v6.1.21.1-backpatch-00026, whose .backpatch/patch-evidence.yaml says what ran"
