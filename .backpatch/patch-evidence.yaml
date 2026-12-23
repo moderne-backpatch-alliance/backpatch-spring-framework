@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 5.3.39.1-backpatch-00041
+release: 5.3.39.1-backpatch-00042
 baseline: v5.3.39+backpatch.baseline
 fixes:
   - cve: CVE-2016-1000027
@@ -10,7 +10,7 @@ fixes:
     basis: original
     artifacts:
       - org.springframework:spring-web
-    note: Carried from 5.3.39.1-backpatch-00001; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00001 (backpatch-spring-framework@0b5fbdb..c647e92).
+    note: Carried from 5.3.39.1-backpatch-00001; a superseded fix, ported onto 5.3.39 at 5.3.39.1-backpatch-00001 (backpatch-spring-framework@0b5fbdb..c647e92).
   - cve: CVE-2024-38816
     upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/d86bf8b2056429edf5494456cffcb2b243331c49
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-38816
@@ -313,7 +313,7 @@ fixes:
     artifacts:
       - org.springframework:spring-webflux
       - org.springframework:spring-webmvc
-    note: Carried from 5.3.39.1-backpatch-00034; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00034 (backpatch-spring-framework@a043b77). This release adds a public abstract class, ResourceHandlerUtils, to org.springframework.web.servlet.resource and to org.springframework.web.reactive.resource. Upstream's fix calls it across packages and 5.3 does not have it. No existing signature changes.
+    note: Carried from 5.3.39.1-backpatch-00034; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00034 (backpatch-spring-framework@a043b77). Affects you if a `ScriptTemplateView` loads a template or script by a name that is a URL, starts with `classpath:`, contains `WEB-INF` or `META-INF`, or points to a parent directory. A `ScriptTemplateView`, in Spring MVC and in WebFlux, no longer loads a template or script by such a name (CVE-2026-22737). One named that way, such as a template under `/WEB-INF/templates/` or a WebJar script under `/META-INF/resources/webjars/`, is no longer found and rendering fails. Add the directory that holds it to `resourceLoaderPath`, for example `classpath:,/WEB-INF/templates/`, and name the template or script relative to that directory. The setting takes a comma-separated list and replaces the default, `classpath:`.
   - cve: CVE-2026-41843
     upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/8d51f47357e4830076b9630ffc8bfbb2a2831260
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41843
@@ -322,7 +322,7 @@ fixes:
     artifacts:
       - org.springframework:spring-webflux
       - org.springframework:spring-webmvc
-    note: Carried from 5.3.39.1-backpatch-00035; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00035 (backpatch-spring-framework@5096f6b). This release adds a public abstract class, ResourceHandlerUtils, to org.springframework.web.servlet.resource and to org.springframework.web.reactive.resource. Upstream's fix calls it across packages and 5.3 does not have it. No existing signature changes.
+    note: Carried from 5.3.39.1-backpatch-00035; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00035 (backpatch-spring-framework@5096f6b).
   - cve: CVE-2026-41840
     upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/a58fdeaf3fc1b8edaa3f42a6679df133e318df0e
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41840
@@ -330,7 +330,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-web
-    note: "Carried from 5.3.39.1-backpatch-00036; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00036 (backpatch-spring-framework@4f13427). Upstream's fix also releases the body tokens of a request with too many parts in DefaultPartHttpMessageReader. That hunk is left out: it relies on windowUntil, which 5.3 does not have, and 5.3's PartGenerator already counts parts on the header token. Upstream's leak-checked tooManyParts test passes on this release without it."
+    note: Carried from 5.3.39.1-backpatch-00036; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00036 (backpatch-spring-framework@4f13427).
   - cve: CVE-2025-41254
     upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/c88bfc54c9256e3c07511aa303be2b136c03e0e2
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-41254
@@ -354,7 +354,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-web
-    note: "Carried from 5.3.39.1-backpatch-00039; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00039 (backpatch-spring-framework@25cf77a). No upstream commit is named for this CVE on 5.3. The fix ported here is upstream commit fa1f7f6dc7, matched by elimination: a refactor that stops ByteArrayHttpMessageConverter from sizing its read buffer from the Content-Length header. Only its ByteArrayHttpMessageConverter change is ported."
+    note: Carried from 5.3.39.1-backpatch-00039; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00039 (backpatch-spring-framework@25cf77a).
   - cve: CVE-2026-41853
     upstream_fix_url: https://github.com/advisories/GHSA-cjpg-rgq5-fr37
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41853
@@ -370,12 +370,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00041 (backpatch-spring-framework@9e7fc0c).
+    note: Carried from 5.3.39.1-backpatch-00041; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00041 (backpatch-spring-framework@9e7fc0c).
+  - cve: CVE-2016-1000027
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/5822f1bf85b94fd15f9829914b065b1c61910c7d
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2016-1000027
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/4f24725
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-web
+    note: New in this release; ported onto 5.3.39; fixed at 5.3.39.1-backpatch-00042 (backpatch-spring-framework@4f24725). Affects you if you expose a service with `HttpInvokerServiceExporter` or `SimpleHttpInvokerServiceExporter`. Both exporters now refuse every call, because reading a call means deserializing whatever the caller sent (CVE-2016-1000027). The server throws an `IOException` whose message starts with `Java deserialization of remote invocations is disabled`, and the client gets a `RemoteAccessException`. No setting accepts only trusted calls. Move the service to another protocol, such as a REST controller, before you upgrade. Spring removed HTTP invoker in 6.0.
 tests:
-  commit: 9e7fc0cb24d605c280334faab32ba6919d193bfb
+  commit: 4f24725779ef0fcf10781567571665b1c8c42cf1
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-web:test --continue (the tag's Gradle 7.5.1 wrapper on Zulu 1.8.0_382; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle 7.5.1 wrapper of the repository
-  report: spring-web-5.3.39.1-backpatch-00041-tests.zip
-  report_sha256: af4928d962ac452471b410a96991cb8881375803ffdb3be952def3c71418b710
+  report: spring-web-5.3.39.1-backpatch-00042-tests.zip
+  report_sha256: 795ab8c3bc8ebc0a98bd1f602d2a1918ffb448ebc19bf1038ff02bf7ccfb0eff
   result: pass
-  note: 2649 tests at the patch commit, 7 of them skipped by the suite, 0 failed, 0 errors.
+  note: 2649 tests at the patch commit, 7 of them skipped by the suite, 0 failed, 0 errors. 1 of 5 of CVE-2016-1000027's tests fail without the fix and pass with it (HttpInvokerDeserializationGuardTests#clientRequestExecutorReadsTheResultOfATrustedServer()).
