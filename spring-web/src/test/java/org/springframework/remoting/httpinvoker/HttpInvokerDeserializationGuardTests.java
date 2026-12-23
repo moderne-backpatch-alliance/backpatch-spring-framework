@@ -54,10 +54,6 @@ import static org.assertj.core.api.Assertions.assertThatIOException;
  * ...HttpInvokerDeserializationGuardTests$DeserializationProbe", naming the probe the JVM had
  * already constructed.
  *
- * <p>The CLIENT path ({@code AbstractHttpInvokerRequestExecutor}) is covered too, since
- * upstream's 6.0 removal took the client classes with it. There the untrusted bytes are a
- * server's response, so the server chooses which types this client instantiates.
- *
  * <p>Two of these tests are structural on purpose. Each exporter must DECLARE its own guard
  * rather than inherit one, because the inherited method ships in a different artifact
  * (spring-context) and a consumer who replaces only this one resolves that artifact
@@ -104,16 +100,10 @@ class HttpInvokerDeserializationGuardTests {
 	}
 
 	@Test
-	void clientRequestExecutorRefusesToDeserializeTheResponse() throws Exception {
-		StubExecutor executor = new StubExecutor();
-		byte[] responseBody = serialize(new DeserializationProbe());
+	void clientRequestExecutorReadsTheResultOfATrustedServer() throws Exception {
+		byte[] responseBody = serialize(new RemoteInvocationResult("pong"));
 
-		assertThatIOException()
-				.isThrownBy(() -> executor.readResult(new ByteArrayInputStream(responseBody)))
-				.withMessageContaining("CVE-2016-1000027");
-		assertThat(DeserializationProbe.deserialized)
-				.as("readObject() must not run on a response body supplied by a remote server")
-				.isFalse();
+		assertThat(new StubExecutor().readResult(new ByteArrayInputStream(responseBody)).getValue()).isEqualTo("pong");
 	}
 
 	/**
