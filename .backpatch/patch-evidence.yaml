@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.19.1-backpatch-00011
+release: 6.2.19.1-backpatch-00012
 baseline: v6.2.19+backpatch.baseline
 fixes:
   - cve: CVE-2026-47892
@@ -93,12 +93,20 @@ fixes:
     basis: backport
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00011 (backpatch-spring-framework@b65eb12).
+    note: Carried from 6.2.19.1-backpatch-00011; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00011 (backpatch-spring-framework@b65eb12).
+  - cve: CVE-2026-47889
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/3b492f3908df3fe0adc639b7da98f737d1ff7a02
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-47889
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/compare/45ded1d~1...968de4e
+    basis: adapted
+    artifacts:
+      - org.springframework:spring-web
+    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00012 (backpatch-spring-framework@45ded1d..968de4e).
 tests:
-  commit: b65eb12088f8aff6793525fd3ac42f3c3248c15a
+  commit: 968de4e57edb514f96c751c09db04586cce73c4b
   command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-web:test --continue (the tag's Gradle 8.14.3 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-web-6.2.19.1-backpatch-00011-tests.zip
-  report_sha256: a846c31869b328575d9c2cde33942a7cca79a0605c2ed3b7662e0b47bc99a571
+  report: spring-web-6.2.19.1-backpatch-00012-tests.zip
+  report_sha256: 1685a3b423b8a89d5bc6dc56f28ff3a195e669a636219bd2520144030fdd81dd
   result: pass
-  note: 3719 tests at the patch commit, 16 of them skipped by the suite, 0 failed, 0 errors. 1 of 2 of CVE-2026-59281's tests fail without the fix and pass with it (EscapedErrorsTests#noArgFieldErrorAccessorsEscapeRejectedValueAndMessage()).
+  note: 3724 tests at the patch commit, 16 of them skipped by the suite, 0 failed, 0 errors. 1 of 20 of CVE-2026-47889's tests fail without the fix and pass with it (CookieIntegrationTests#[2] Jetty Core).
