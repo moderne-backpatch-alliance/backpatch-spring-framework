@@ -99,6 +99,22 @@ class CookieIntegrationTests extends AbstractHttpHandlerIntegrationTests {
 	}
 
 	@ParameterizedHttpServerTest
+	public void sameSiteAttributeTest(HttpServer httpServer) throws Exception {
+		startServer(httpServer);
+
+		URI url = URI.create("http://localhost:" + port);
+		ResponseEntity<Void> response = new RestTemplate().exchange(
+				RequestEntity.get(url).build(), Void.class);
+
+		List<String> headerValues = response.getHeaders().get("Set-Cookie");
+		assertThat(headerValues).hasSize(2);
+
+		List<String> cookie0 = splitCookie(headerValues.get(0));
+		assertThat(cookie0.remove("SID=31d4d96e407aad42")).as("SID").isTrue();
+		assertThat(cookie0).contains("SameSite=Lax");
+	}
+
+	@ParameterizedHttpServerTest
 	public void cookiesWithSameNameTest(HttpServer httpServer) throws Exception {
 		assumeThat(httpServer).as("Bug in Undertow in Cookies with same name handling")
 				.isNotInstanceOf(UndertowHttpServer.class);
@@ -138,7 +154,7 @@ class CookieIntegrationTests extends AbstractHttpHandlerIntegrationTests {
 			this.requestCookies.size(); // Cause lazy loading
 
 			response.getCookies().add("SID", ResponseCookie.from("SID", "31d4d96e407aad42")
-					.path("/").secure(true).httpOnly(true).partitioned(true).build());
+					.path("/").secure(true).httpOnly(true).partitioned(true).sameSite("Lax").build());
 			response.getCookies().add("lang", ResponseCookie.from("lang", "en-US")
 					.domain("example.com").path("/").build());
 
