@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.19.1-backpatch-00010
+release: 6.2.19.1-backpatch-00011
 baseline: v6.2.19+backpatch.baseline
 fixes:
   - cve: CVE-2026-47892
@@ -85,12 +85,20 @@ fixes:
     basis: backport
     artifacts:
       - org.springframework:spring-messaging
-    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00010 (backpatch-spring-framework@24ba608..c2d3506).
+    note: Carried from 6.2.19.1-backpatch-00010; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00010 (backpatch-spring-framework@24ba608..c2d3506).
+  - cve: CVE-2026-59281
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/ac0f8be0d821d0a51f02b4ef504755ff35ccd464
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59281
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/b65eb12
+    basis: backport
+    artifacts:
+      - org.springframework:spring-web
+    note: New in this release; ported onto 6.2.19; fixed at 6.2.19.1-backpatch-00011 (backpatch-spring-framework@b65eb12).
 tests:
-  commit: c2d35065f335d8d0e6bca3c1ac173682c90534a1
-  command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-beans:test :spring-expression:test :spring-web:test :spring-webmvc:test :spring-webflux:test :spring-messaging:test --continue (the tag's Gradle 8.14.3 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
+  commit: b65eb12088f8aff6793525fd3ac42f3c3248c15a
+  command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-web:test --continue (the tag's Gradle 8.14.3 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, the build's own toolchain vendor, with no network but its own loopback; the report decides)
   runtime: BellSoft Liberica 17.0.21.1 (the build's BELLSOFT toolchain) in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Zulu 21 (21+35) for spring-core's Java 21 sources, Gradle wrapper of the repository
-  report: spring-messaging-6.2.19.1-backpatch-00010-tests.zip
-  report_sha256: 5735e522cc9b4a23d4b6ee8bffad199400ce5d1b70a01d3d0f37319c51487817
+  report: spring-web-6.2.19.1-backpatch-00011-tests.zip
+  report_sha256: a846c31869b328575d9c2cde33942a7cca79a0605c2ed3b7662e0b47bc99a571
   result: pass
-  note: 18377 tests at the patch commit, 88 of them skipped by the suite, 0 failed, 0 errors.
+  note: 3719 tests at the patch commit, 16 of them skipped by the suite, 0 failed, 0 errors. 1 of 2 of CVE-2026-59281's tests fail without the fix and pass with it (EscapedErrorsTests#noArgFieldErrorAccessorsEscapeRejectedValueAndMessage()).
