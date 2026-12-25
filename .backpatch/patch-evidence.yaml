@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.0.23.1-backpatch-00012
+release: 6.0.23.1-backpatch-00013
 baseline: v6.0.23+backpatch.baseline
 fixes:
   - cve: CVE-2024-38816
@@ -89,7 +89,7 @@ fixes:
     artifacts:
       - org.springframework:spring-webmvc
       - org.springframework:spring-webflux
-    note: Carried from 6.0.23.1-backpatch-00010; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00010 (backpatch-spring-framework@826ddcd..2168e00).
+    note: Carried from 6.0.23.1-backpatch-00010; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00010 (backpatch-spring-framework@826ddcd..2168e00). Affects you if a `ScriptTemplateView` loads a template or script from outside `resourceLoaderPath`, or by a name that is a URL, contains `WEB-INF` or `META-INF`, or points to a parent directory. A `ScriptTemplateView`, in Spring MVC and in WebFlux, now finds templates and scripts only under `resourceLoaderPath`, by default `classpath:`, and refuses a name that is a URL, contains `WEB-INF` or `META-INF`, or points to a parent directory (CVE-2026-22737). One named by a location of its own, such as a template under `/WEB-INF/templates/`, a file in the web application root or a WebJar script under `/META-INF/resources/webjars/`, is no longer found and rendering fails. Add the directory that holds it to `resourceLoaderPath`, for example `classpath:,/WEB-INF/templates/`, and name the template or script relative to that directory.
   - cve: CVE-2026-47884
     upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/692dbc9160de3b5de50ccedeee014716d0cedb7b
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-47884
@@ -105,12 +105,11 @@ fixes:
     basis: backport
     artifacts:
       - org.springframework:spring-webflux
-    note: New in this release; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00012 (backpatch-spring-framework@260b5f5).
+    note: Carried from 6.0.23.1-backpatch-00012; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00012 (backpatch-spring-framework@260b5f5).
 tests:
-  commit: 260b5f5136927b147f923fc5bd47352bf3e8d83b
-  command: ./gradlew --no-daemon --offline --no-scan --no-build-cache -Dorg.gradle.parallel=false -x checkstyleMain -x checkstyleTest :spring-core:test :spring-context:test :spring-web:test :spring-webmvc:test :spring-webflux:test :spring-websocket:test --continue (the tag's Gradle 8.9 wrapper, in a Linux container of BellSoft Liberica 17.0.21.1, with no network but its own loopback; the report decides)
-  runtime: BellSoft Liberica 17.0.21.1 in bellsoft/liberica-openjdk-debian:17.0.21.1-5 on Linux aarch64, Gradle wrapper of the repository
-  report: spring-webflux-6.0.23.1-backpatch-00012-tests.zip
-  report_sha256: 7b3608bc3bb448a19448ba8ab2a2f37e091f61341f7a1679f34b0a2dc3c4db0a
+  commit: 646867698418321a6885e8ed7b5d9ed7a66241dc
+  command: none in this repository
+  runtime: none, no build or test ran for this release
+  report: carried, see the evidence of the release named in the note
   result: pass
-  note: "15906 tests at the patch commit, 114 of them skipped by the suite, 2 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.springframework.web.reactive.result.view.freemarker.FreeMarkerMacroTests#age() (red at the baseline v6.0.23 in the Liberica 17 Docker suite: FreeMarker 2.3.32 resolves ${command.age} to a method+sequence (NonStringOrTemplateOutputException), not TestBean's getAge(); unrelated to the fix); org.springframework.web.servlet.view.freemarker.FreeMarkerMacroTests#testAge() (red at the baseline v6.0.23 in the Liberica 17 Docker suite: FreeMarker 2.3.32 resolves ${command.age} to a method+sequence (NonStringOrTemplateOutputException), not TestBean's getAge(); unrelated to the fix)."
+  note: "this release is a tooling update, it carries no new fix, nothing ran here; its test provenance is tooling-2026-12-25-spring-framework-6.0: a tooling update of moderne-backpatch-alliance/backpatch-spring-framework at v6.0.23.1-backpatch-00012, whose .backpatch/patch-evidence.yaml says what ran"
