@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.0.23.1-backpatch-00013
+release: 6.0.23.1-backpatch-00014
 baseline: v6.0.23+backpatch.baseline
 fixes:
   - cve: CVE-2024-38816
@@ -106,10 +106,19 @@ fixes:
     artifacts:
       - org.springframework:spring-webflux
     note: Carried from 6.0.23.1-backpatch-00012; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00012 (backpatch-spring-framework@260b5f5).
+  - cve: CVE-2026-59281
+    upstream_fix_url: https://github.com/spring-projects/spring-framework/commit/ac0f8be0d821d0a51f02b4ef504755ff35ccd464
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59281
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-framework/commit/9a929fc
+    basis: backport
+    artifacts:
+      - org.springframework:spring-web
+    note: New in this release; ported onto 6.0.23; fixed at 6.0.23.1-backpatch-00014 (backpatch-spring-framework@9a929fc).
 tests:
-  commit: 646867698418321a6885e8ed7b5d9ed7a66241dc
-  command: none in this repository
-  runtime: none, no build or test ran for this release
-  report: carried, see the evidence of the release named in the note
+  commit: 9a929fc6793f65bea5a6d60b57de6c38a6f043bd
+  command: ./gradlew --no-daemon --no-scan --no-build-cache -x checkstyleMain -x checkstyleTest :spring-web:test :spring-jms:test --continue (the tag's own Gradle wrapper)
+  runtime: OpenJDK 17.0.16 (Zulu), Gradle wrapper of the repository, on Linux aarch64
+  report: spring-web-6.0.23.1-backpatch-00014-tests.zip
+  report_sha256: 0ec1e0e6422545eaaafaff656da31c90099affda00499ca92f0a8a6b28a05419
   result: pass
-  note: "this release is a tooling update, it carries no new fix, nothing ran here; its test provenance is tooling-2026-12-25-spring-framework-6.0: a tooling update of moderne-backpatch-alliance/backpatch-spring-framework at v6.0.23.1-backpatch-00012, whose .backpatch/patch-evidence.yaml says what ran"
+  note: "3250 tests at the patch commit, 7 of them skipped by the suite, 0 failed, 0 errors. 1 of 2 of CVE-2026-59281's tests fail without the fix and pass with it (EscapedErrorsTests#noArgFieldErrorAccessorsEscapeRejectedValueAndMessage()).this suite ran in full on Linux aarch64 at the fix's commit, 24 December CVE-2026-41855: the converter only checks the type a message names once the application sets its trusted packages (setTrustedPackages), as upstream has it; without that setting it still accepts any type."
