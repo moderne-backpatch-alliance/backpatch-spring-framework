@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 5.2.25.RELEASE-backpatch-00001
+release: 5.2.25.RELEASE-backpatch-00002
 baseline: v5.2.25.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2024-38809
@@ -10,12 +10,11 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework:spring-web
-    note: New in this release; ported onto 5.2.25.RELEASE; fixed at 5.2.25.RELEASE-backpatch-00001 (backpatch-spring-framework@9105098).
+    note: Carried from 5.2.25.RELEASE-backpatch-00001; ported onto 5.2.25.RELEASE; fixed at 5.2.25.RELEASE-backpatch-00001 (backpatch-spring-framework@9105098).
 tests:
-  commit: 9105098e5664b87d2dba6888d240167c6193427c
-  command: ./gradlew --no-daemon :spring-web:test --continue (Gradle 5.6.4 wrapper of the repository; the report decides)
-  runtime: OpenJDK 1.8.0_382 (Zulu), Gradle wrapper of the repository
-  report: spring-web-5.2.25.RELEASE-backpatch-00001-tests.zip
-  report_sha256: 56fc5299aeb853c180fef6128dcefe3eff36eedd48daf27bde55755aef202e28
+  commit: 90e81814a21a7a4b538c8c454ffe33945cded6a6
+  command: none in this repository
+  runtime: none, no build or test ran for this release
+  report: carried, see the evidence of the release named in the note
   result: pass
-  note: 2356 tests at the patch commit, 14 of them skipped by the suite, 0 failed, 0 errors.
+  note: "this release is a tooling update, it carries no new fix, nothing ran here; its test provenance is tooling-2026-12-25-spring-framework-5.2: a tooling update of moderne-backpatch-alliance/backpatch-spring-framework at v5.2.25.RELEASE-backpatch-00001, whose .backpatch/patch-evidence.yaml says what ran"
